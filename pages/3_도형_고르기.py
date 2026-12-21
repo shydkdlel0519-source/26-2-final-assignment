@@ -12,11 +12,26 @@ div[data-testid="stPageLink"] a,div.stButton>button:not([kind="primary"]){backgr
 div.stButton>button[kind="primary"]{background:#1d4ed8!important;color:#fff!important}
 div.stButton>button[kind="primary"] *{color:#fff!important}
 .shape-card{background:white;border:3px solid #b9c7e8;border-radius:20px;text-align:center;padding:8px;min-height:210px}
+div[data-testid="stPageLink"] a,div.stButton>button{font-size:24px!important;min-height:54px}
+[data-testid="stSidebar"]{background:#111827!important}
+[data-testid="stSidebar"] *{color:#fff!important;font-size:21px!important}
+[data-testid="stSidebarNav"] a{background:#111827!important;color:#fff!important;font-size:21px!important}
+.hint-box{background:#111827;color:#fff!important;border-radius:16px;padding:18px;font-size:24px!important;font-weight:700}
+.hint-box *{color:#fff!important;font-size:24px!important}
 </style>
 """, unsafe_allow_html=True)
 
 st.page_link("streamlit_app.py", label="🏠 처음으로")
 st.title("🔷 도형 선택하기")
+
+reset_col, _ = st.columns([1, 4])
+if reset_col.button("🔄 초기화", use_container_width=True):
+    st.session_state.shape_level = 1
+    st.session_state.shape_streak = 0
+    st.session_state.shape_problem = None
+    st.session_state.shape_selected = None
+    st.session_state.shape_feedback = ""
+    st.rerun()
 
 if "shape_level" not in st.session_state:
     st.session_state.shape_level = 1
@@ -230,5 +245,4 @@ if st.session_state.shape_feedback == "correct":
         st.session_state.shape_feedback = ""
         st.rerun()
 elif st.session_state.shape_feedback == "wrong":
-    st.error("힌트를 살펴볼까요?")
-    st.warning("💡 힌트: 색칠된 면이 시계 방향으로 어떻게 움직이거나 개수가 어떻게 변하는지 살펴보자!")
+    st.markdown("<div class='hint-box'>💡 힌트: 색칠된 면이 시계 방향으로 어떻게 움직이거나 개수가 어떻게 변하는지 살펴보자!</div>", unsafe_allow_html=True)

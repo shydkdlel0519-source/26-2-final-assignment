@@ -10,10 +10,27 @@ div[data-testid="stPageLink"] a,div.stButton>button:not([kind="primary"]){backgr
 div.stButton>button[kind="primary"]{background:#1d4ed8!important;color:#fff!important}
 div.stButton>button[kind="primary"] *{color:#fff!important}
 button{font-size:22px!important}
+div[data-testid="stPageLink"] a,div.stButton>button{font-size:24px!important;min-height:54px}
+[data-testid="stSidebar"]{background:#111827!important}
+[data-testid="stSidebar"] *{color:#fff!important;font-size:21px!important}
+[data-testid="stSidebarNav"] a{background:#111827!important;color:#fff!important;font-size:21px!important}
+.hint-box{background:#111827;color:#fff!important;border-radius:16px;padding:18px;font-size:24px!important;font-weight:700}
+.hint-box *{color:#fff!important;font-size:24px!important}
 </style>
 """, unsafe_allow_html=True)
 st.page_link("streamlit_app.py", label="🏠 처음으로", icon="🏠")
 st.title("🔢 표 채우기")
+
+reset_col, _ = st.columns([1, 4])
+if reset_col.button("🔄 초기화", use_container_width=True):
+    st.session_state.table_level = 1
+    st.session_state.table_streak = 0
+    st.session_state.table_problem = make_problem(1) if "make_problem" in globals() else None
+    st.session_state.table_feedback = ""
+    for key in list(st.session_state.keys()):
+        if key.startswith("table_answer_"):
+            del st.session_state[key]
+    st.rerun()
 
 if "table_level" not in st.session_state:
     st.session_state.table_level = 1
@@ -40,7 +57,7 @@ def make_problem(level):
         grid.append(row)
     flat = [(r, c) for r in range(size) for c in range(size)]
     blank_count = 1 if level <= 3 else 2 if level <= 5 else 3
-    blanks = random.sample(flat, blank_count)
+    blanks = sorted(random.sample(flat, blank_count))
     return {"size": size, "grid": grid, "blanks": blanks, "operation": operation, "step": step}
 
 
@@ -89,4 +106,4 @@ if st.session_state.table_feedback == "correct":
         st.session_state.table_feedback = ""
         st.rerun()
 elif st.session_state.table_feedback == "wrong":
-    st.warning("💡 힌트: 왼쪽에서 오른쪽으로 숫자가 얼마나 커지거나 작아지는지 살펴볼까요?")
+    st.markdown("<div class='hint-box'>💡 힌트: 왼쪽에서 오른쪽으로 숫자가 얼마나 커지거나 작아지는지 살펴볼까요?</div>", unsafe_allow_html=True)

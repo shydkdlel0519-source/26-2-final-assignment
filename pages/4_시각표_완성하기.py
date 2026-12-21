@@ -10,10 +10,25 @@ div[data-testid="stPageLink"] a,div.stButton>button:not([kind="primary"]){backgr
 div.stButton>button[kind="primary"]{background:#1d4ed8!important;color:#fff!important}
 div.stButton>button[kind="primary"] *{color:#fff!important}
 div.stButton>button{font-size:22px!important}
+div[data-testid="stPageLink"] a,div.stButton>button{font-size:24px!important;min-height:54px}
+[data-testid="stSidebar"]{background:#111827!important}
+[data-testid="stSidebar"] *{color:#fff!important;font-size:21px!important}
+[data-testid="stSidebarNav"] a{background:#111827!important;color:#fff!important;font-size:21px!important}
+.hint-box{background:#111827;color:#fff!important;border-radius:16px;padding:18px;font-size:24px!important;font-weight:700}
+.hint-box *{color:#fff!important;font-size:24px!important}
 </style>
 """, unsafe_allow_html=True)
 st.page_link("streamlit_app.py", label="🏠 처음으로")
 st.title("🚌 시간표 채우기")
+
+reset_col, _ = st.columns([1, 4])
+if reset_col.button("🔄 초기화", use_container_width=True):
+    st.session_state.time_level = 1
+    st.session_state.time_streak = 0
+    st.session_state.time_problem = None
+    st.session_state.time_selected = {}
+    st.session_state.time_feedback = ""
+    st.rerun()
 
 if "time_level" not in st.session_state:
     st.session_state.time_level = 1
@@ -97,4 +112,4 @@ if st.session_state.time_feedback == "correct":
         st.session_state.time_feedback = ""
         st.rerun()
 elif st.session_state.time_feedback == "wrong":
-    st.warning("💡 힌트: 앞의 버스와 다음 버스는 몇 분 차이일까?")
+    st.markdown("<div class='hint-box'>💡 힌트: 앞의 버스와 다음 버스는 몇 분 차이일까?</div>", unsafe_allow_html=True)

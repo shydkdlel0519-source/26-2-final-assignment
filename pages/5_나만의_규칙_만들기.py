@@ -22,10 +22,20 @@ div.stButton>button[kind="primary"] *{color:#fff!important}
   .block-container{max-width:none;padding:0}.print-area{display:block!important}
 }
 .print-area{display:none}
+div[data-testid="stPageLink"] a,div.stButton>button{font-size:24px!important;min-height:54px}
+[data-testid="stSidebar"]{background:#111827!important}
+[data-testid="stSidebar"] *{color:#fff!important;font-size:21px!important}
+[data-testid="stSidebarNav"] a{background:#111827!important;color:#fff!important;font-size:21px!important}
 </style>
 """, unsafe_allow_html=True)
 st.page_link("streamlit_app.py", label="🏠 처음으로")
 st.title("✨ 나만의 규칙 만들기")
+
+reset_col, _ = st.columns([1, 4])
+if reset_col.button("🔄 초기화", use_container_width=True):
+    st.session_state.creator_pattern = ["사과","바나나","사과","바나나"]
+    st.session_state.creator_divisions = 4
+    st.rerun()
 
 kind = st.radio("어떤 규칙을 만들까요?", ["표 채우기", "규칙 찾기", "도형 칠하기", "시간표 채우기"], horizontal=True)
 
