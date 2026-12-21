@@ -49,6 +49,29 @@ input{font-size:22px!important}
 div[data-testid="stPageLink"] a,div[data-testid="stPageLink"] a *{font-size:36px!important;min-height:96px!important}
 .st-key-reset_button button,.st-key-reset_button button *{font-size:20px!important;line-height:1.15!important}
 .st-key-reset_button button{min-height:54px!important;padding:8px 14px!important}
+.st-key-reset_button button,.st-key-reset_button button *{font-size:28px!important}
+h1{font-size:3.1rem!important}
+h2{font-size:2.4rem!important}
+h3,[data-testid="stMarkdownContainer"] h3{font-size:2.0rem!important}
+p,[data-testid="stMarkdownContainer"] p{font-size:28px!important}
+[data-testid="stWidgetLabel"] label,[data-testid="stMarkdownContainer"] p{font-size:26px!important}
+.time-card{font-size:26px!important}
+div[data-testid="stPageLink"]{width:240px!important}
+div[data-testid="stPageLink"] a{width:240px!important;height:56px!important;min-height:56px!important;padding:0 12px!important;
+font-size:28px!important;display:flex!important;align-items:center!important;justify-content:center!important;line-height:1.1!important;box-sizing:border-box!important}
+div[data-testid="stPageLink"] a *{height:auto!important;min-height:0!important;line-height:1.1!important;font-size:28px!important}
+.st-key-reset_button button{font-size:0!important;min-height:72px!important;padding:10px 18px!important;
+display:flex!important;align-items:center!important;justify-content:center!important;white-space:nowrap!important}
+.st-key-reset_button button *{display:none!important}
+.st-key-reset_button button::before{content:"🔄";font-size:42px!important;line-height:1!important;margin-right:10px}
+.st-key-reset_button button::after{content:"초기화";font-size:34px!important;line-height:1!important}
+.st-key-time_choice_0 button,.st-key-time_choice_0 button *,
+.st-key-time_choice_1 button,.st-key-time_choice_1 button *,
+.st-key-time_choice_2 button,.st-key-time_choice_2 button *,
+.st-key-time_choice_3 button,.st-key-time_choice_3 button *,
+.st-key-time_answer button,.st-key-time_answer button *{
+font-size:34px!important;line-height:1.05!important
+}
 </style>
 """)
 st.page_link("streamlit_app.py", label="🏠 메인으로")
@@ -73,6 +96,15 @@ if "time_feedback" not in st.session_state:
     st.session_state.time_feedback = ""
 if "time_selected" not in st.session_state:
     st.session_state.time_selected = {}
+
+selected_time_key = None
+for i, minutes in enumerate([]):
+    pass
+st.html("""
+<style>
+[data-testid="stAppViewContainer"] button,[data-testid="stAppViewContainer"] button *{font-size:28px!important}
+</style>
+""")
 
 
 def fmt(minutes):
@@ -111,21 +143,35 @@ for i, col in enumerate(cols):
     with col:
         if i in p["blanks"]:
             value = st.session_state.time_selected.get(i)
-            col.markdown(f"<div style='border:4px dashed #60a5fa;border-radius:18px;height:95px;text-align:center;padding:18px;font-size:14px;background:white;color:#253858'>{value or '빈칸'}</div>", unsafe_allow_html=True)
+            col.markdown(f"<div class='time-card' style='border:4px dashed #60a5fa;border-radius:18px;height:95px;text-align:center;padding:18px;font-size:26px;background:white;color:#253858'>{value or '빈칸'}</div>", unsafe_allow_html=True)
         else:
-            col.markdown(f"<div style='border:3px solid #86efac;border-radius:18px;height:95px;text-align:center;padding:15px;font-size:14px;background:white;color:#253858'>{fmt(p['times'][i])}</div>", unsafe_allow_html=True)
+            col.markdown(f"<div class='time-card' style='border:3px solid #86efac;border-radius:18px;height:95px;text-align:center;padding:15px;font-size:26px;background:white;color:#253858'>{fmt(p['times'][i])}</div>", unsafe_allow_html=True)
 
 st.markdown("#### 알맞은 시각을 선택해요")
 choice_cols = st.columns(4)
 for i, minutes in enumerate(p["choices"]):
-    if choice_cols[i].button(fmt(minutes), use_container_width=True):
+    if choice_cols[i].button(fmt(minutes), key=f"time_choice_{i}", use_container_width=True):
         for blank in p["blanks"]:
             st.session_state.time_selected[blank] = fmt(minutes)
         st.session_state.time_selected["_minutes"] = minutes
         st.session_state.time_feedback = ""
         st.rerun()
 
-if st.button("✅ 정답 확인", use_container_width=True):
+selected_minutes = st.session_state.time_selected.get("_minutes")
+selected_time_index = p["choices"].index(selected_minutes) if selected_minutes in p["choices"] else None
+if selected_time_index is not None:
+    st.html(f"""
+    <style>
+    .st-key-time_choice_{selected_time_index} button,
+    .st-key-time_choice_{selected_time_index} button * {{
+        background:#111827!important;color:#fff!important;border-color:#111827!important;
+        font-size:34px!important;
+    }}
+    </style>
+    """)
+    st.markdown(f"<div style='text-align:center;font-size:28px;font-weight:800'>{selected_time_index + 1}번 선택됨</div>", unsafe_allow_html=True)
+
+if st.button("✅ 정답 확인", key="time_answer", use_container_width=True):
     if "_minutes" not in st.session_state.time_selected:
         st.warning("먼저 시각을 선택해 주세요.")
     elif st.session_state.time_selected["_minutes"] == p["answer"]:
@@ -138,7 +184,19 @@ if st.button("✅ 정답 확인", use_container_width=True):
         st.session_state.time_feedback = "wrong"
 
 if st.session_state.time_feedback == "correct":
-    st.markdown('<div style="background:#15803d!important;color:#fff!important;border-radius:16px;padding:18px;font-size:17px;font-weight:700">🎉 정답이에요! 버스는 일정한 시간 간격으로 출발해요.</div>', unsafe_allow_html=True)
+    interval = p["interval"]
+    if interval % 60 == 0:
+        interval_text = f"{interval // 60}시간"
+    elif interval >= 60:
+        hours = interval // 60
+        minutes = interval % 60
+        interval_text = f"{hours}시간 {minutes}분"
+    else:
+        interval_text = f"{interval}분"
+    st.markdown(
+        f'<div style="background:#15803d!important;color:#fff!important;border-radius:16px;padding:18px;font-size:28px;font-weight:700">🎉 정답! 제시된 시각은 {interval_text} 간격으로 나타나요.</div>',
+        unsafe_allow_html=True,
+    )
     if st.button("다음 문제 ➡️", use_container_width=True):
         st.session_state.time_problem = make_time_problem(st.session_state.time_level)
         st.session_state.time_selected = {}

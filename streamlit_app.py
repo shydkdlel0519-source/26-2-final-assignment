@@ -16,7 +16,7 @@ st.html(
     }
     div.stButton > button[kind="primary"] { background: #1d4ed8 !important; color: #ffffff !important; }
     div.stButton > button[kind="primary"] * { color: #ffffff !important; }
-    .block-container { max-width: 1100px; padding-top: 2rem; }
+    .block-container { max-width: 1100px; padding-top: 4rem; padding-bottom: 3rem; }
     div[data-testid="stPageLink"] a {
         min-height: 160px; border: 3px solid #d9e7ff; border-radius: 17px;
         background: white; padding: 18px; box-shadow: 0 5px 0 #d9e7ff;
@@ -101,8 +101,18 @@ st.html(
         font-size:28px !important;
     }
     [data-testid="stAppViewContainer"] button { min-height:67px !important; }
-    div[data-testid="stPageLink"] a,
-    div[data-testid="stPageLink"] a * { font-size:28px !important; min-height:133px !important; }
+    div[data-testid="stPageLink"] a {
+        min-height:240px !important; height:240px !important; padding:16px 22px !important;
+        white-space:pre-line !important; text-align:center !important;
+        align-items:center !important; justify-content:center !important;
+        font-size:24px !important; line-height:1.25 !important;
+    }
+    div[data-testid="stPageLink"] a * {
+        font-size:24px !important; line-height:1.25 !important;
+    }
+    div[data-testid="stPageLink"] a strong {
+        font-size:34px !important; line-height:1.25 !important;
+    }
     [data-testid="stColumn"] { width: 100% !important; }
     [data-testid="stColumn"] > div { width: 100% !important; }
     [data-testid="column"] { width: 100% !important; }
@@ -114,23 +124,19 @@ st.title("🔎 규칙 탐험대!")
 st.markdown("### 숨겨진 규칙을 찾아 나만의 규칙도 만들어 보자!")
 
 activities = [
-    ("표 채우기", "🔢", "숫자 사이에 숨어 있는 규칙을 찾아 빈칸을 채워요.", "pages/1_표_채우기.py"),
-    ("규칙 찾기", "🍎", "반복되는 그림의 순서를 살펴보고 빈칸을 채워요.", "pages/2_규칙_찾기.py"),
-    ("도형 선택하기", "🔷", "도형들의 규칙을 보고 빈칸에 들어갈 도형을 선택해요.", "pages/3_도형_고르기.py"),
-    ("시간표 채우기", "🚌", "출발 시각의 규칙을 찾아 빈칸을 채워요.", "pages/4_시각표_완성하기.py"),
-    ("나만의 규칙 만들기", "✨", "내가 생각한 규칙으로 새로운 문제를 만들어요.", "pages/5_나만의_규칙_만들기.py"),
+    ("표 채우기", "🔢", "숫자 사이에 숨어 있는 규칙을 찾아  \n빈칸을 채워요.", "pages/1_표_채우기.py"),
+    ("규칙 찾기", "🍎", "반복되는 그림의 순서를 살펴보고  \n빈칸을 채워요.", "pages/2_규칙_찾기.py"),
+    ("도형 선택하기", "🔷", "도형들의 규칙을 보고 빈칸에 들어갈  \n도형을 선택해요.", "pages/3_도형_고르기.py"),
+    ("시간표 채우기", "🚌", "출발 시각의 규칙을 찾아  \n빈칸을 채워요.", "pages/4_시각표_완성하기.py"),
+    ("나만의 규칙 만들기", "✨", "내가 생각한 규칙으로  \n새로운 문제를 만들어요.", "pages/5_나만의_규칙_만들기.py"),
 ]
 
 cols = st.columns(2)
 for i, (name, icon, description, page) in enumerate(activities):
     col = cols[i % 2]
     with col:
-        st.markdown(
-            f"<div style='background:white;border:3px solid #d9e7ff;border-radius:17px;"
-            f"padding:18px;min-height:160px;width:100%;box-sizing:border-box;box-shadow:0 5px 0 #d9e7ff;'>"
-            f"<div style='font-size:58px;text-align:center'>{icon}</div>"
-            f"<h2 style='text-align:center;margin:6px 0'>{name}</h2>"
-            f"<p style='text-align:center;font-size:19px'>{description}</p></div>",
-            unsafe_allow_html=True,
+        st.page_link(
+            page,
+            label=f"{icon}  \n**{name}**  \n\n{description}",
+            use_container_width=True,
         )
-        st.page_link(page, label=f"{name} 시작하기", icon="👉")

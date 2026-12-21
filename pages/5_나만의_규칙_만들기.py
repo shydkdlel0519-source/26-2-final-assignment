@@ -54,6 +54,19 @@ div[data-testid="stPageLink"] a *{font-size:14px!important}
 [data-testid="stAppViewContainer"] button{min-height:67px!important;padding:16px 17px!important}
 .st-key-reset_button button{font-size:14px!important;line-height:1.15!important;min-height:38px!important;padding:8px 14px!important}
 .st-key-reset_button button *{font-size:14px!important;line-height:1.15!important}
+.block-container{padding-bottom:5rem!important}
+.st-key-reset_button button,.st-key-reset_button button *{font-size:28px!important}
+div[data-testid="stPageLink"] a,div[data-testid="stPageLink"] a *{font-size:28px!important}
+#print-rule-preview{height:auto!important;max-height:none!important;overflow:visible!important}
+div[data-testid="stPageLink"]{width:240px!important}
+div[data-testid="stPageLink"] a{width:240px!important;height:56px!important;min-height:56px!important;padding:0 12px!important;
+font-size:28px!important;display:flex!important;align-items:center!important;justify-content:center!important;line-height:1.1!important;box-sizing:border-box!important}
+div[data-testid="stPageLink"] a *{height:auto!important;min-height:0!important;line-height:1.1!important;font-size:28px!important}
+.st-key-reset_button button{font-size:0!important;min-height:72px!important;padding:10px 18px!important;
+display:flex!important;align-items:center!important;justify-content:center!important;white-space:nowrap!important}
+.st-key-reset_button button *{display:none!important}
+.st-key-reset_button button::before{content:"🔄";font-size:42px!important;line-height:1!important;margin-right:10px}
+.st-key-reset_button button::after{content:"초기화";font-size:34px!important;line-height:1!important}
 </style>
 """)
 st.page_link("streamlit_app.py", label="🏠 메인으로")
@@ -124,7 +137,9 @@ else:
         dh=hh if hh<=12 else hh-12
         return f"{period} {dh}:{mm:02d}"
     st.markdown(f"### {destination}행 {transport} 시간표")
-    time_preview = "　".join(fmt(x) for x in times)
+    blank_index = st.number_input("빈칸 위치", 1, count, 3) - 1
+    time_preview_parts = [("□" if i == blank_index else fmt(x)) for i,x in enumerate(times)]
+    time_preview = "　".join(time_preview_parts)
     st.markdown(time_preview)
     print_html = f"<h1>{html.escape(destination)}행 {html.escape(transport)} 시간표</h1><div style='font-size:30px'>{html.escape(time_preview)}</div><p>시간표의 규칙을 찾아 빈칸을 채워 보세요.</p>"
 
@@ -132,8 +147,8 @@ st.markdown("---")
 st.markdown("## 🖨️ 친구들과 공유하기")
 st.markdown(
     "<div id='print-rule-preview' style='background:white;color:#000;width:100%;"
-    "height:130mm;max-height:130mm;box-sizing:border-box;padding:12mm;"
-    "overflow:hidden'>"
+    "height:auto;min-height:130mm;box-sizing:border-box;padding:12mm;"
+    "overflow:visible'>"
     f"{print_html}</div>",
     unsafe_allow_html=True,
 )

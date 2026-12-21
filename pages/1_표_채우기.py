@@ -49,9 +49,37 @@ input{font-size:22px!important}
 div[data-testid="stPageLink"] a,div[data-testid="stPageLink"] a *{font-size:36px!important;min-height:96px!important}
 .st-key-reset_button button,.st-key-reset_button button *{font-size:20px!important;line-height:1.15!important}
 .st-key-reset_button button{min-height:54px!important;padding:8px 14px!important}
+.st-key-reset_button button,.st-key-reset_button button *{font-size:28px!important}
+div[data-testid="stPageLink"] a,div[data-testid="stPageLink"] a *{font-size:28px!important}
+[data-testid="stAppViewContainer"] button{min-height:72px!important}
+[data-testid="stAppViewContainer"] [data-testid="stNumberInputContainer"] input{height:72px!important;font-size:28px!important;text-align:center!important}
+[data-testid="stNumberInputContainer"]{max-width:220px!important;overflow:visible!important}
+[data-testid="stNumberInputContainer"] [data-testid^="stNumberInputStep"]{
+height:36px!important;min-height:36px!important;width:36px!important;padding:0!important;
+align-self:center!important;top:auto!important;bottom:auto!important;font-size:24px!important;
+line-height:36px!important
+}
+[data-testid="stNumberInputContainer"] [data-testid^="stNumberInputStep"] *{
+font-size:24px!important;line-height:36px!important
+}
+.stMarkdown table td{font-size:32px!important;width:110px!important;height:110px!important}
+div[data-testid="stPageLink"]{width:240px!important}
+div[data-testid="stPageLink"] a{width:240px!important;height:56px!important;min-height:56px!important;padding:0 12px!important;
+font-size:28px!important;display:flex!important;align-items:center!important;justify-content:center!important;line-height:1.1!important;box-sizing:border-box!important}
+div[data-testid="stPageLink"] a *{height:auto!important;min-height:0!important;line-height:1.1!important;font-size:28px!important}
+.st-key-reset_button button{font-size:0!important;min-height:72px!important;padding:10px 18px!important;
+display:flex!important;align-items:center!important;justify-content:center!important;white-space:nowrap!important}
+.st-key-reset_button button *{display:none!important}
+.st-key-reset_button button::before{content:"🔄";font-size:42px!important;line-height:1!important;margin-right:10px}
+.st-key-reset_button button::after{content:"초기화";font-size:34px!important;line-height:1!important}
+.st-key-reset_answer button{font-size:0!important;min-height:78px!important;padding:10px 18px!important;
+display:flex!important;align-items:center!important;justify-content:center!important;white-space:nowrap!important}
+.st-key-reset_answer button *{display:none!important}
+.st-key-reset_answer button::before{content:"✅";font-size:42px!important;line-height:1!important;margin-right:10px}
+.st-key-reset_answer button::after{content:"정답 확인";font-size:34px!important;line-height:1!important}
 </style>
 """)
-st.page_link("streamlit_app.py", label="🏠 메인으로", icon="🏠")
+st.page_link("streamlit_app.py", label="🏠 메인으로")
 st.title("🔢 표 채우기")
 
 reset_col, _ = st.columns([1, 4])
@@ -107,9 +135,9 @@ for r in range(p["size"]):
     table_html += "<tr>"
     for c in range(p["size"]):
         if (r, c) in p["blanks"]:
-            table_html += f"<td style='width:60px;height:60px;border:4px dashed #6284ff;border-radius:18px;background:white;text-align:center;font-size:14px;font-weight:bold;color:#253858'>?</td>"
+            table_html += f"<td style='width:110px;height:110px;border:4px dashed #6284ff;border-radius:18px;background:white;text-align:center;vertical-align:middle;font-size:32px;font-weight:bold;color:#253858'>?</td>"
         else:
-            table_html += f"<td style='width:60px;height:60px;border:3px solid #90b8ff;border-radius:18px;background:white;text-align:center;font-size:14px;font-weight:bold;color:#253858'>{p['grid'][r][c]}</td>"
+            table_html += f"<td style='width:110px;height:110px;border:3px solid #90b8ff;border-radius:18px;background:white;text-align:center;vertical-align:middle;font-size:32px;font-weight:bold;color:#253858'>{p['grid'][r][c]}</td>"
     table_html += "</tr>"
 table_html += "</table>"
 st.markdown(table_html, unsafe_allow_html=True)
@@ -121,7 +149,7 @@ for i, (r, c) in enumerate(p["blanks"]):
         f"{r + 1}줄 {c + 1}칸", min_value=0, max_value=99, value=0, step=1, key=f"table_answer_{r}_{c}"
     )
 
-if st.button("✅ 정답 확인", use_container_width=True):
+if st.button("✅ 정답 확인", key="reset_answer", use_container_width=True):
     correct = all(answers[(r, c)] == p["grid"][r][c] for r, c in p["blanks"])
     if correct:
         st.session_state.table_streak += 1

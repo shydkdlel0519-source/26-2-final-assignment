@@ -63,6 +63,26 @@ div[data-testid="stPageLink"] a,div[data-testid="stPageLink"] a *{font-size:28px
 .st-key-pattern_choice_3 button,.st-key-pattern_choice_3 button *,
 .st-key-pattern_choice_4 button,.st-key-pattern_choice_4 button *{font-size:45px!important;min-height:92px!important}
 .st-key-reset_button button,.st-key-reset_button button *{font-size:14px!important;min-height:38px!important}
+.st-key-reset_button button,.st-key-reset_button button *{font-size:28px!important;min-height:72px!important}
+div[data-testid="stPageLink"] a,div[data-testid="stPageLink"] a *{font-size:28px!important;min-height:72px!important}
+div[data-testid="stPageLink"]{width:240px!important}
+div[data-testid="stPageLink"] a{width:240px!important;height:56px!important;min-height:56px!important;padding:0 12px!important;
+font-size:28px!important;display:flex!important;align-items:center!important;justify-content:center!important;line-height:1.1!important;box-sizing:border-box!important}
+div[data-testid="stPageLink"] a *{height:auto!important;min-height:0!important;line-height:1.1!important;font-size:28px!important}
+.st-key-reset_button button{font-size:0!important;min-height:72px!important;padding:10px 18px!important;
+display:flex!important;align-items:center!important;justify-content:center!important;white-space:nowrap!important}
+.st-key-reset_button button *{display:none!important}
+.st-key-reset_button button::before{content:"🔄";font-size:42px!important;line-height:1!important;margin-right:10px}
+.st-key-reset_button button::after{content:"초기화";font-size:34px!important;line-height:1!important}
+.st-key-pattern_choice_0 button,.st-key-pattern_choice_1 button,.st-key-pattern_choice_2 button,.st-key-pattern_choice_3 button{
+height:132px!important;min-height:132px!important;padding:0!important;
+display:flex!important;align-items:center!important;justify-content:center!important;
+text-align:center!important;white-space:normal!important
+}
+.st-key-pattern_choice_0 button *,.st-key-pattern_choice_1 button *,.st-key-pattern_choice_2 button *,.st-key-pattern_choice_3 button *{
+display:flex!important;align-items:center!important;justify-content:center!important;
+width:100%!important;height:100%!important;line-height:1.05!important
+}
 </style>
 """)
 st.page_link("streamlit_app.py", label="🏠 메인으로")
@@ -113,6 +133,16 @@ def make_pattern(level):
 if st.session_state.pattern_problem is None:
     st.session_state.pattern_problem = make_pattern(st.session_state.pattern_level)
 p = st.session_state.pattern_problem
+selected_pattern_index = p["choices"].index(st.session_state.pattern_selected) if st.session_state.pattern_selected in p["choices"] else None
+if selected_pattern_index is not None:
+    st.html(f"""
+    <style>
+    .st-key-pattern_choice_{selected_pattern_index} button,
+    .st-key-pattern_choice_{selected_pattern_index} button * {{
+        background:#111827!important;color:#ffffff!important;border-color:#111827!important;
+    }}
+    </style>
+    """)
 st.markdown(f"**현재 단계: {st.session_state.pattern_level}단계**　　⭐ 연속 정답: {st.session_state.pattern_streak}개")
 st.markdown("### 빈칸에 들어갈 그림을 골라요!")
 
@@ -151,8 +181,8 @@ if st.button("✅ 정답 확인", use_container_width=True):
 
 if st.session_state.pattern_feedback == "correct":
     group = " - ".join(p["pattern"])
-    st.markdown(f'<div style="background:#15803d!important;color:#fff!important;border-radius:16px;padding:18px;font-size:17px;font-weight:700">🎉 정답! 반복 세트는 {group}예요.</div>', unsafe_allow_html=True)
-    st.markdown("<div style='border:4px solid red;border-radius:18px;padding:12px;text-align:center;font-size:15px'>" + " ".join(icons[n] for n in p["pattern"]) + "</div>", unsafe_allow_html=True)
+    st.markdown(f'<div style="background:#15803d!important;color:#fff!important;border-radius:16px;padding:18px;font-size:34px;font-weight:700">🎉 정답! 반복 세트는 {group}예요.</div>', unsafe_allow_html=True)
+    st.markdown("<div style='border:4px solid red;border-radius:18px;padding:18px;text-align:center;font-size:64px;line-height:1.2'>" + " ".join(icons[n] for n in p["pattern"]) + "</div>", unsafe_allow_html=True)
     if st.button("다음 문제 ➡️", use_container_width=True):
         st.session_state.pattern_problem = make_pattern(st.session_state.pattern_level)
         st.session_state.pattern_selected = None

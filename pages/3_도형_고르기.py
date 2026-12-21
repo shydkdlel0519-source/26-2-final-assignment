@@ -51,6 +51,23 @@ input{font-size:22px!important}
 div[data-testid="stPageLink"] a,div[data-testid="stPageLink"] a *{font-size:36px!important;min-height:96px!important}
 .st-key-reset_button button,.st-key-reset_button button *{font-size:20px!important;line-height:1.15!important}
 .st-key-reset_button button{min-height:54px!important;padding:8px 14px!important}
+div[data-testid="stPageLink"]{width:240px!important}
+div[data-testid="stPageLink"] a{width:240px!important;height:56px!important;min-height:56px!important;padding:0 12px!important;
+font-size:28px!important;display:flex!important;align-items:center!important;justify-content:center!important;line-height:1.1!important;box-sizing:border-box!important}
+div[data-testid="stPageLink"] a *{height:auto!important;min-height:0!important;line-height:1.1!important;font-size:28px!important}
+.st-key-reset_button button{font-size:0!important;min-height:72px!important;padding:10px 18px!important;
+display:flex!important;align-items:center!important;justify-content:center!important;white-space:nowrap!important}
+.st-key-reset_button button *{display:none!important}
+.st-key-reset_button button::before{content:"🔄";font-size:42px!important;line-height:1!important;margin-right:10px}
+.st-key-reset_button button::after{content:"초기화";font-size:34px!important;line-height:1!important}
+.st-key-shape_choice_0 button,.st-key-shape_choice_0 button *,
+.st-key-shape_choice_1 button,.st-key-shape_choice_1 button *,
+.st-key-shape_choice_2 button,.st-key-shape_choice_2 button *,
+.st-key-shape_choice_3 button,.st-key-shape_choice_3 button *,
+.st-key-shape_answer button,.st-key-shape_answer button *,
+.st-key-shape_next button,.st-key-shape_next button *{
+    font-size:64px!important;line-height:1.05!important;
+}
 </style>
 """)
 
@@ -64,6 +81,10 @@ if reset_col.button("🔄 초기화", key="reset_button", use_container_width=Tr
     st.session_state.shape_problem = None
     st.session_state.shape_selected = None
     st.session_state.shape_feedback = ""
+    st.session_state.shape_previous_signature = None
+    st.session_state.shape_make_attempts = 0
+    st.session_state.shape_stage = 0
+    st.session_state.shape_advanced_level = 0
     st.rerun()
 
 if "shape_level" not in st.session_state:
@@ -76,79 +97,151 @@ if "shape_selected" not in st.session_state:
     st.session_state.shape_selected = None
 if "shape_feedback" not in st.session_state:
     st.session_state.shape_feedback = ""
+if "shape_previous_signature" not in st.session_state:
+    st.session_state.shape_previous_signature = None
+if "shape_make_attempts" not in st.session_state:
+    st.session_state.shape_make_attempts = 0
+if "shape_stage" not in st.session_state:
+    st.session_state.shape_stage = 0
+if "shape_advanced_level" not in st.session_state:
+    st.session_state.shape_advanced_level = 0
+
+selected_shape = st.session_state.shape_selected
+selected_shape_css = ""
+if selected_shape is not None:
+    selected_shape_css = f"""
+    .st-key-shape_choice_{selected_shape} button,
+    .st-key-shape_choice_{selected_shape} button * {{
+        background:#111827!important;color:#fff!important;border-color:#111827!important;
+    }}
+    """
+st.html(f"""
+<style>
+.st-key-reset_button button,.st-key-reset_button button *{{font-size:28px!important}}
+.st-key-shape_choice_0 button,.st-key-shape_choice_0 button *,
+.st-key-shape_choice_1 button,.st-key-shape_choice_1 button *,
+.st-key-shape_choice_2 button,.st-key-shape_choice_2 button *,
+.st-key-shape_choice_0 button,.st-key-shape_choice_0 button *,
+.st-key-shape_choice_1 button,.st-key-shape_choice_1 button *,
+.st-key-shape_choice_2 button,.st-key-shape_choice_2 button *,
+.st-key-shape_choice_3 button,.st-key-shape_choice_3 button *,
+.st-key-shape_answer button,.st-key-shape_answer button *,
+.st-key-shape_next button,.st-key-shape_next button *{{font-size:64px!important;line-height:1.05!important}}
+{selected_shape_css}
+</style>
+""")
 
 RED = "#ef4444"
 BLUE = "#2563eb"
 PALETTES = [(RED,), (RED, BLUE)]
 
 
-def make_problem(level):
-    if level <= 2:
-        shape = "square"
-        divisions = 4
-    elif level == 3:
-        shape = random.choice(["square", "circle"])
-        divisions = 6
-    else:
-        shape = random.choice(["square", "circle", "triangle"])
-        divisions = random.choice([4, 6])
+SHAPE_STAGES = ["시계 방향", "반시계 방향", "대칭", "분할", "색 다양화", "지금까지 내용 반복"]
 
-    rule = "clockwise"
-    if level >= 4:
-        rule = random.choice(["increase", "decrease", "clockwise"])
-    if level >= 6:
-        rule = random.choice(["increase", "complex"])
-    if shape == "triangle" and rule in ("clockwise", "complex"):
-        rule = random.choice(["increase", "decrease"])
 
-    colors = PALETTES[0 if level < 3 else 1]
+def make_problem(level, stage=0):
+    advanced_level = st.session_state.shape_advanced_level
+    shape = "square"
+    divisions = 4
+    colors = [RED, BLUE]
     states = []
-    if rule == "clockwise" or rule == "complex":
-        if shape == "square" and divisions == 4:
-            clockwise_order = [0, 1, 3, 2]
-        elif shape == "square":
-            clockwise_order = [0, 1, 2, 5, 4, 3]
-        else:
-            clockwise_order = list(range(divisions))
+
+    if stage == 5:
+        divisions = 4 if advanced_level == 0 else 6
+        colors = [RED, BLUE, "#16a34a"]
+        rule = "combined_advanced"
+        states = []
+        counts = [1, 2, 3, 4]
         start = random.randrange(divisions)
-        for i in range(4):
-            if rule == "complex":
-                offset = clockwise_order[(start + i) % divisions]
-            else:
-                offset = clockwise_order[(start + i) % divisions]
-            states.append(([offset], (colors[i % len(colors)],) * 1))
-    elif rule == "increase":
-        for i in range(4):
-            states.append((list(range((i + 1) % divisions or 1)), (colors[i % len(colors)],)))
-    else:
-        for i in range(4):
-            count = divisions - i
-            states.append((list(range(count)), (colors[i % len(colors)],)))
+        direction = random.choice([1, -1])
+        for i, count in enumerate(counts):
+            indices = [(start + direction * j) % divisions for j in range(count)]
+            state_colors = tuple(colors[j % len(colors)] for j in range(count))
+            states.append((indices, state_colors))
+
+    if stage == 0:
+        rule = "clockwise"
+        order = [0, 1, 3, 2]
+        start = random.randrange(divisions)
+        states = [([order[(start + i) % divisions]], (colors[0],)) for i in range(4)]
+    elif stage == 1:
+        rule = "counterclockwise"
+        order = [0, 2, 3, 1]
+        start = random.randrange(divisions)
+        states = [([order[(start + i) % divisions]], (colors[0],)) for i in range(4)]
+    elif stage == 2:
+        rule = "symmetry"
+        pairs = ([0, 3], [1, 2], [0, 3], [1, 2])
+        states = [(pair, (colors[i % 2],)) for i, pair in enumerate(pairs)]
+    elif stage == 3:
+        rule = "division"
+        states = [(list(range(i + 1)), (colors[0],)) for i in range(4)]
+    elif stage == 4:
+        rule = "color_variation"
+        states = [([i], (colors[i % 2],)) for i in range(4)]
 
     blank = random.randrange(4)
     answer = states[blank]
     answer_signature = (tuple(answer[0]), tuple(answer[1]))
 
-    candidates = [answer]
-    reverse = ([((answer[0][0] - 1) % divisions)] if answer[0] else [], answer[1])
-    shifted = ([((answer[0][0] + 1) % divisions)] if answer[0] else [], answer[1])
-    if len(colors) > 1:
-        swapped = (answer[0], tuple(colors[(colors.index(answer[1][0]) + 1) % len(colors)] for _ in answer[1]))
-    else:
-        swapped = (list(answer[0][:-1]) if len(answer[0]) > 1 else [answer[0][0]], answer[1])
+    if stage == 5:
+        base_indices = list(answer[0])
+        advanced_candidates = []
+        if len(base_indices) > 1:
+            advanced_candidates.append((base_indices[:-1], answer[1]))
+        if len(base_indices) < divisions:
+            advanced_candidates.append((base_indices + [len(base_indices)], answer[1]))
+        advanced_candidates.append((
+            base_indices,
+            tuple(colors[(colors.index(color) + 1) % len(colors)] if color in colors else color for color in answer[1]),
+        ))
+        advanced_candidates.append(([(index + 1) % divisions for index in base_indices], answer[1]))
 
-    for candidate in [reverse, shifted, swapped]:
-        sig = (tuple(candidate[0]), tuple(candidate[1]))
-        if sig != answer_signature and candidate not in candidates:
+        distractors = []
+        for indices, state_colors in advanced_candidates:
+            candidate = (list(dict.fromkeys(indices)), tuple(state_colors))
+            sig = (tuple(candidate[0]), tuple(candidate[1]))
+            if sig != answer_signature and candidate not in distractors:
+                distractors.append(candidate)
+        candidates = [answer]
+        for candidate in distractors:
+            if len(candidates) == 4:
+                break
             candidates.append(candidate)
-    while len(candidates) < 4:
-        filler = ([random.randrange(divisions)], (random.choice(colors),))
-        sig = (tuple(filler[0]), tuple(filler[1]))
-        if sig != answer_signature and filler not in candidates:
-            candidates.append(filler)
+        offset = 1
+        while len(candidates) < 4:
+            candidate = (
+                [(index + offset) % divisions for index in base_indices],
+                answer[1],
+            )
+            sig = (tuple(candidate[0]), tuple(candidate[1]))
+            if sig != answer_signature and candidate not in candidates:
+                candidates.append(candidate)
+            offset += 1
+            if offset > divisions:
+                candidates.append((base_indices[:1], answer[1]))
+                break
+    else:
+        candidates = [answer]
+        reverse = ([((answer[0][0] - 1) % divisions)] if answer[0] else [], answer[1])
+        shifted = ([((answer[0][0] + 1) % divisions)] if answer[0] else [], answer[1])
+        if len(colors) > 1:
+            swapped = (answer[0], tuple(colors[(colors.index(answer[1][0]) + 1) % len(colors)] for _ in answer[1]))
+        else:
+            swapped = (list(answer[0][:-1]) if len(answer[0]) > 1 else [answer[0][0]], answer[1])
+        for candidate in [reverse, shifted, swapped]:
+            sig = (tuple(candidate[0]), tuple(candidate[1]))
+            if sig != answer_signature and candidate not in candidates:
+                candidates.append(candidate)
+        while len(candidates) < 4:
+            fallback = ([random.randrange(divisions)], (random.choice(colors),))
+            sig = (tuple(fallback[0]), tuple(fallback[1]))
+            if sig != answer_signature and fallback not in candidates:
+                candidates.append(fallback)
+    candidates = candidates[:4]
     random.shuffle(candidates)
 
-    return {
+    problem = {
         "shape": shape,
         "divisions": divisions,
         "colors": colors,
@@ -158,6 +251,19 @@ def make_problem(level):
         "candidates": candidates,
         "rule": rule,
     }
+    signature = (
+        shape,
+        divisions,
+        rule,
+        tuple((tuple(state[0]), tuple(state[1])) for state in states),
+        blank,
+    )
+    if signature == st.session_state.shape_previous_signature and st.session_state.shape_make_attempts < 20:
+        st.session_state.shape_make_attempts += 1
+        return make_problem(level, stage)
+    st.session_state.shape_previous_signature = signature
+    st.session_state.shape_make_attempts = 0
+    return problem
 
 
 def signature_svg(shape, divisions, state, size=190):
@@ -222,10 +328,15 @@ def signature_svg(shape, divisions, state, size=190):
 
 
 if st.session_state.shape_problem is None:
-    st.session_state.shape_problem = make_problem(st.session_state.shape_level)
+    st.session_state.shape_problem = make_problem(st.session_state.shape_level, st.session_state.shape_stage)
 
 p = st.session_state.shape_problem
 st.markdown(f"**현재 단계: {st.session_state.shape_level}단계**　　⭐ 연속 정답: {st.session_state.shape_streak}개")
+advanced_label = ""
+if st.session_state.shape_stage == 5:
+    advanced_divisions = 4 if st.session_state.shape_advanced_level == 0 else 6
+    advanced_label = f" (난이도 {st.session_state.shape_advanced_level + 1}단계: 분할 {advanced_divisions}칸, 색 3가지)"
+st.markdown(f"### 규칙 순서: {SHAPE_STAGES[st.session_state.shape_stage]}{advanced_label}")
 st.markdown("도형들의 색칠 규칙을 보고 빈칸에 들어갈 도형을 선택해요.")
 
 display_cols = st.columns(4)
@@ -246,7 +357,14 @@ for i, candidate in enumerate(p["candidates"]):
             st.session_state.shape_feedback = ""
             st.rerun()
 
-if st.button("✅ 정답 확인", use_container_width=True):
+if st.session_state.shape_selected is not None:
+    st.markdown(
+        f"<div style='text-align:center;font-size:42px;font-weight:800;margin-top:12px'>"
+        f"{st.session_state.shape_selected + 1}번 선택됨</div>",
+        unsafe_allow_html=True,
+    )
+
+if st.button("✅ 정답 확인", key="shape_answer", use_container_width=True):
     if st.session_state.shape_selected is None:
         st.warning("먼저 도형을 선택해 주세요.")
     else:
@@ -261,7 +379,6 @@ if st.button("✅ 정답 확인", use_container_width=True):
             st.session_state.shape_feedback = "wrong"
 
 if st.session_state.shape_feedback == "correct":
-    st.markdown('<div style="background:#15803d!important;color:#fff!important;border-radius:16px;padding:18px;font-size:17px;font-weight:700">🎉 정답! 도형 사이의 색칠 규칙을 잘 찾았어요.</div>', unsafe_allow_html=True)
     completed = list(p["states"])
     completed[p["blank"]] = p["answer"]
     completed_html = "".join(
@@ -280,10 +397,24 @@ if st.session_state.shape_feedback == "correct":
         st.caption("색칠되는 면의 수가 하나씩 늘어요.")
     elif p["rule"] == "decrease":
         st.caption("색칠되는 면의 수가 하나씩 줄어요.")
+    elif p["rule"] == "counterclockwise":
+        st.caption("색칠된 면이 반시계 방향으로 한 칸씩 이동해요.")
+    elif p["rule"] == "symmetry":
+        st.caption("대칭이 되는 두 칸이 규칙적으로 색칠돼요.")
+    elif p["rule"] == "division":
+        st.caption("나누어진 칸의 수가 하나씩 늘어요.")
+    elif p["rule"] == "color_variation":
+        st.caption("칸의 위치와 색이 함께 다양하게 바뀌어요.")
+    elif p["rule"] == "combined_advanced":
+        st.caption("분할된 면과 다양한 색을 함께 이용한 규칙이 반복되며 난이도가 올라가요.")
     else:
         st.caption("색칠된 면은 시계 방향 순서로 이동하고, 위치와 색의 배열도 함께 바뀌어요.")
-    if st.button("다음 문제 ➡️", use_container_width=True):
-        st.session_state.shape_problem = make_problem(st.session_state.shape_level)
+    if st.button("다음 문제 ➡️", key="shape_next", use_container_width=True):
+        if st.session_state.shape_stage < len(SHAPE_STAGES) - 1:
+            st.session_state.shape_stage += 1
+        else:
+            st.session_state.shape_advanced_level = min(st.session_state.shape_advanced_level + 1, 1)
+        st.session_state.shape_problem = make_problem(st.session_state.shape_level, st.session_state.shape_stage)
         st.session_state.shape_selected = None
         st.session_state.shape_feedback = ""
         st.rerun()
