@@ -1,14 +1,9 @@
-import sys
-from pathlib import Path
+import random
+import html
 
 import streamlit as st
 
-ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-from custom_components.shape_canvas import shape_canvas
-
-st.set_page_config(page_title="도형 칠하기", page_icon="🔷", layout="wide")
+st.set_page_config(page_title="도형 선택하기", page_icon="🔷", layout="wide")
 st.markdown("""
 <style>
 .stApp,[data-testid="stAppViewContainer"]{background:#f8f7ff!important;color:#253858!important}
@@ -16,62 +11,224 @@ h1,h2,h3,h4,p,span,label,[data-testid="stMarkdownContainer"]{color:#253858!impor
 div[data-testid="stPageLink"] a,div.stButton>button:not([kind="primary"]){background:#fff!important;color:#253858!important;border:2px solid #91aee8!important}
 div.stButton>button[kind="primary"]{background:#1d4ed8!important;color:#fff!important}
 div.stButton>button[kind="primary"] *{color:#fff!important}
+.shape-card{background:white;border:3px solid #b9c7e8;border-radius:20px;text-align:center;padding:8px;min-height:210px}
 </style>
 """, unsafe_allow_html=True)
+
 st.page_link("streamlit_app.py", label="🏠 처음으로")
-st.title("🔷 도형 칠하기")
+st.title("🔷 도형 선택하기")
 
 if "shape_level" not in st.session_state:
     st.session_state.shape_level = 1
 if "shape_streak" not in st.session_state:
     st.session_state.shape_streak = 0
-if "shape_answer" not in st.session_state:
-    st.session_state.shape_answer = ["white"] * 4
+if "shape_problem" not in st.session_state:
+    st.session_state.shape_problem = None
+if "shape_selected" not in st.session_state:
+    st.session_state.shape_selected = None
 if "shape_feedback" not in st.session_state:
     st.session_state.shape_feedback = ""
 
-red = "#ef4444"
-blue = "#2563eb"
-palette = [("빨강", red), ("파랑", blue), ("노랑", "#facc15"), ("초록", "#22c55e")]
+RED = "#ef4444"
+BLUE = "#2563eb"
+PALETTES = [(RED,), (RED, BLUE)]
+
+
+def make_problem(level):
+    if level <= 2:
+        shape = "square"
+        divisions = 4
+    elif level == 3:
+        shape = random.choice(["square", "circle"])
+        divisions = 6
+    else:
+        shape = random.choice(["square", "circle", "triangle"])
+        divisions = random.choice([4, 6])
+
+    rule = "clockwise"
+    if level >= 4:
+        rule = random.choice(["increase", "decrease", "clockwise"])
+    if level >= 6:
+        rule = random.choice(["increase", "complex"])
+
+    colors = PALETTES[0 if level < 3 else 1]
+    states = []
+    if rule == "clockwise" or rule == "complex":
+        start = random.randrange(divisions)
+        for i in range(4):
+            direction = 1 if rule == "clockwise" or i % 2 == 0 else -1
+            index = (start + i * direction) % divisions
+            states.append(([index], (colors[i % len(colors)],) * 1))
+    elif rule == "increase":
+        for i in range(4):
+            states.append((list(range((i + 1) % divisions or 1)), (colors[i % len(colors)],)))
+    else:
+        for i in range(4):
+            count = divisions - i
+            states.append((list(range(count)), (colors[i % len(colors)],)))
+
+    blank = random.randrange(4)
+    answer = states[blank]
+    answer_signature = (tuple(answer[0]), tuple(answer[1]))
+
+    candidates = [answer]
+    reverse = ([((answer[0][0] - 1) % divisions)] if answer[0] else [], answer[1])
+    shifted = ([((answer[0][0] + 1) % divisions)] if answer[0] else [], answer[1])
+    if len(colors) > 1:
+        swapped = (answer[0], tuple(colors[(colors.index(answer[1][0]) + 1) % len(colors)] for _ in answer[1]))
+    else:
+        swapped = (list(answer[0][:-1]) if len(answer[0]) > 1 else [answer[0][0]], answer[1])
+
+    for candidate in [reverse, shifted, swapped]:
+        sig = (tuple(candidate[0]), tuple(candidate[1]))
+        if sig != answer_signature and candidate not in candidates:
+            candidates.append(candidate)
+    while len(candidates) < 4:
+        filler = ([random.randrange(divisions)], (random.choice(colors),))
+        sig = (tuple(filler[0]), tuple(filler[1]))
+        if sig != answer_signature and filler not in candidates:
+            candidates.append(filler)
+    random.shuffle(candidates)
+
+    return {
+        "shape": shape,
+        "divisions": divisions,
+        "colors": colors,
+        "states": states,
+        "blank": blank,
+        "answer": answer_signature,
+        "candidates": candidates,
+        "rule": rule,
+    }
+
+
+def signature_svg(shape, divisions, state, size=190):
+    indices = state[0]
+    state_colors = state[1]
+    color_for = {}
+    for i, segment in enumerate(indices):
+        color_for[segment] = state_colors[i % len(state_colors)] if state_colors else "#ffffff"
+
+    if shape == "square":
+        cols = 2 if divisions <= 4 else 3
+        rows = (divisions + cols - 1) // cols
+        cw = 240 / cols
+        ch = 240 / rows
+        rects = []
+        for i in range(divisions):
+            r, c = divmod(i, cols)
+            rects.append(
+                f'<rect x="{30+c*cw}" y="{30+r*ch}" width="{cw}" height="{ch}" '
+                f'fill="{color_for.get(i, "#ffffff")}" stroke="#334155" stroke-width="3"/>'
+            )
+        svg = "".join(rects)
+        return f'<svg width="{size}" height="{size}" viewBox="0 0 300 300" role="img">{svg}</svg>'
+
+    if shape == "circle":
+        paths = []
+        cx = cy = 150
+        radius = 120
+        for i in range(divisions):
+            a1 = i * 360 / divisions - 90
+            a2 = (i + 1) * 360 / divisions - 90
+
+            def point(angle):
+                import math
+                rad = math.radians(angle)
+                return cx + radius * math.cos(rad), cy + radius * math.sin(rad)
+
+            x1, y1 = point(a1)
+            x2, y2 = point(a2)
+            large = 1 if 360 / divisions > 180 else 0
+            d = f"M {cx} {cy} L {x1:.2f} {y1:.2f} A {radius} {radius} 0 {large} 1 {x2:.2f} {y2:.2f} Z"
+            paths.append(f'<path d="{d}" fill="{color_for.get(i, "#ffffff")}" stroke="#334155" stroke-width="3"/>')
+        path_html = "".join(paths)
+        return f'<svg width="{size}" height="{size}" viewBox="0 0 300 300" role="img">{path_html}</svg>'
+
+    polygons = []
+    top = (150, 25)
+    bottom_left = (30, 275)
+    bottom_right = (270, 275)
+    for i in range(divisions):
+        if i == divisions - 1:
+            polygons.append(
+                f'<polygon points="150,25 30,275 270,275" fill="{color_for.get(i, "#ffffff")}" stroke="#334155" stroke-width="3"/>'
+            )
+        else:
+            x = 30 + i * 240 / divisions
+            polygons.append(
+                f'<polygon points="150,25 {x:.1f},275 {x+240/divisions:.1f},275" fill="{color_for.get(i, "#ffffff")}" stroke="#334155" stroke-width="3"/>'
+            )
+    polygon_html = "".join(polygons)
+    return f'<svg width="{size}" height="{size}" viewBox="0 0 300 300" role="img">{polygon_html}</svg>'
+
+
+if st.session_state.shape_problem is None:
+    st.session_state.shape_problem = make_problem(st.session_state.shape_level)
+
+p = st.session_state.shape_problem
 st.markdown(f"**현재 단계: {st.session_state.shape_level}단계**　　⭐ 연속 정답: {st.session_state.shape_streak}개")
+st.markdown("도형들의 색칠 규칙을 보고 빈칸에 들어갈 도형을 선택해요.")
 
-selected_name = st.selectbox("색상 선택", [x[0] for x in palette], index=0)
-selected_color = dict(palette)[selected_name]
-st.markdown("앞의 도형을 보고 마지막 도형의 칸을 똑같이 칠해요.")
-
-examples = [[red, red, red, red], [blue, blue, blue, blue], [red, blue, red, blue]]
-cols = st.columns(4)
-for i, col in enumerate(cols[:3]):
+display_cols = st.columns(4)
+for i, col in enumerate(display_cols):
     with col:
-        st.markdown(f"**도형 {i + 1}**")
-        shape_canvas("square", 4, examples[i], 0, False, key=f"shape_example_{i}")
-with cols[3]:
-    st.markdown("**내 도형**")
-    result = shape_canvas("square", 4, st.session_state.shape_answer, selected_color, False, key="shape_target")
-    if isinstance(result, dict) and result.get("action") == "paint":
-        new_colors = list(st.session_state.shape_answer)
-        new_colors[result["index"]] = selected_color
-        if new_colors != st.session_state.shape_answer:
-            st.session_state.shape_answer = new_colors
+        st.markdown(f"<div class='shape-card'><b>{i+1}번째 도형</b><br>", unsafe_allow_html=True)
+        if i == p["blank"]:
+            st.markdown("<div style='height:190px;display:flex;align-items:center;justify-content:center;font-size:80px;color:#64748b'>?</div>", unsafe_allow_html=True)
+        else:
+            st.markdown(signature_svg(p["shape"], p["divisions"], (p["states"][i][0], p["states"][i][1])), unsafe_allow_html=True)
+        st.markdown("</div>", unsafe_allow_html=True)
+
+st.markdown("### 빈칸에 들어갈 도형은?")
+choice_cols = st.columns(4)
+for i, candidate in enumerate(p["candidates"]):
+    with choice_cols[i]:
+        st.markdown(signature_svg(p["shape"], p["divisions"], candidate, 150), unsafe_allow_html=True)
+        if st.button(f"{i+1}번 선택", key=f"shape_choice_{i}", use_container_width=True):
+            st.session_state.shape_selected = i
             st.session_state.shape_feedback = ""
             st.rerun()
 
+if st.session_state.shape_selected is not None:
+    st.info(f"{st.session_state.shape_selected + 1}번 도형을 선택했어요.")
+
 if st.button("✅ 정답 확인", use_container_width=True):
-    answer = [red, blue, red, blue]
-    if st.session_state.shape_answer == answer:
-        st.session_state.shape_streak += 1
-        if st.session_state.shape_streak > 0 and st.session_state.shape_streak % 2 == 0:
-            st.session_state.shape_level = min(5, st.session_state.shape_level + 1)
-        st.session_state.shape_feedback = "correct"
-        st.balloons()
+    if st.session_state.shape_selected is None:
+        st.warning("먼저 도형을 선택해 주세요.")
     else:
-        st.session_state.shape_feedback = "wrong"
+        selected = p["candidates"][st.session_state.shape_selected]
+        if (tuple(selected[0]), tuple(selected[1])) == p["answer"]:
+            st.session_state.shape_streak += 1
+            if st.session_state.shape_streak > 0 and st.session_state.shape_streak % 2 == 0:
+                st.session_state.shape_level = min(6, st.session_state.shape_level + 1)
+            st.session_state.shape_feedback = "correct"
+            st.balloons()
+        else:
+            st.session_state.shape_feedback = "wrong"
 
 if st.session_state.shape_feedback == "correct":
-    st.success("🎉 정답이에요! 빨강, 파랑이 차례로 반복됐어요.")
+    st.success("🎉 정답! 도형 사이의 색칠 규칙을 잘 찾았어요.")
+    completed = list(p["states"])
+    completed[p["blank"]] = p["answer"]
+    completed_html = "".join(
+        f"<div style='display:inline-block;width:22%;text-align:center'>{signature_svg(p['shape'], p['divisions'], (completed[i][0], completed[i][1]), 150)}</div>"
+        for i in range(4)
+    )
+    st.markdown(completed_html, unsafe_allow_html=True)
+    if p["rule"] == "clockwise":
+        st.caption("색칠된 면이 시계 방향으로 한 칸씩 이동해요.")
+    elif p["rule"] == "increase":
+        st.caption("색칠되는 면의 수가 하나씩 늘어요.")
+    elif p["rule"] == "decrease":
+        st.caption("색칠되는 면의 수가 하나씩 줄어요.")
+    else:
+        st.caption("면의 위치와 색의 배열을 함께 살펴보세요.")
     if st.button("다음 문제 ➡️", use_container_width=True):
-        st.session_state.shape_answer = ["white"] * 4
+        st.session_state.shape_problem = make_problem(st.session_state.shape_level)
+        st.session_state.shape_selected = None
         st.session_state.shape_feedback = ""
         st.rerun()
 elif st.session_state.shape_feedback == "wrong":
-    st.warning("💡 힌트: 색칠된 부분이 어느 방향으로 움직이고 있는지 살펴보자!")
+    st.error("힌트를 살펴볼까요?")
+    st.warning("💡 힌트: 색칠된 면이 시계 방향으로 어떻게 움직이거나 개수가 어떻게 변하는지 살펴보자!")
