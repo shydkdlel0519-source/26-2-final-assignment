@@ -20,8 +20,13 @@ st.markdown(
     div[data-testid="stPageLink"] a {
         min-height: 185px; border: 3px solid #d9e7ff; border-radius: 24px;
         background: white; padding: 18px; box-shadow: 0 5px 0 #d9e7ff;
-        font-size: 24px !important;
+        font-size: 32px !important;
+        font-weight: 800 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
     }
+    div[data-testid="stPageLink"] a * { font-size: 32px !important; font-weight: 800 !important; }
     [data-testid="stSidebar"] { background: #111827 !important; }
     [data-testid="stSidebar"] * { color: #ffffff !important; font-size: 21px !important; }
     [data-testid="stSidebarNav"] a { background: #111827 !important; color: #ffffff !important; font-size: 21px !important; }

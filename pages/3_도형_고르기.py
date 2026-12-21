@@ -12,7 +12,7 @@ div[data-testid="stPageLink"] a,div.stButton>button:not([kind="primary"]){backgr
 div.stButton>button[kind="primary"]{background:#1d4ed8!important;color:#fff!important}
 div.stButton>button[kind="primary"] *{color:#fff!important}
 .shape-card{background:white;border:3px solid #b9c7e8;border-radius:20px;text-align:center;padding:8px;min-height:210px}
-div[data-testid="stPageLink"] a,div.stButton>button{font-size:24px!important;min-height:54px}
+div[data-testid="stPageLink"] a,div.stButton>button{font-size:32px!important;min-height:64px}
 [data-testid="stSidebar"]{background:#111827!important}
 [data-testid="stSidebar"] *{color:#fff!important;font-size:21px!important}
 [data-testid="stSidebarNav"] a{background:#111827!important;color:#fff!important;font-size:21px!important}

@@ -10,7 +10,7 @@ div[data-testid="stPageLink"] a,div.stButton>button:not([kind="primary"]){backgr
 div.stButton>button[kind="primary"]{background:#1d4ed8!important;color:#fff!important}
 div.stButton>button[kind="primary"] *{color:#fff!important}
 button{font-size:22px!important}
-div[data-testid="stPageLink"] a,div.stButton>button{font-size:24px!important;min-height:54px}
+div[data-testid="stPageLink"] a,div.stButton>button{font-size:32px!important;min-height:64px}
 [data-testid="stSidebar"]{background:#111827!important}
 [data-testid="stSidebar"] *{color:#fff!important;font-size:21px!important}
 [data-testid="stSidebarNav"] a{background:#111827!important;color:#fff!important;font-size:21px!important}
