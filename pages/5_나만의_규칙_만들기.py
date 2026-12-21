@@ -1,11 +1,22 @@
+import html
+import json
+
 import streamlit as st
 
 st.set_page_config(page_title="나만의 규칙 만들기", page_icon="✨", layout="wide")
-st.markdown("""
+st.html("""
 <style>
 .stApp,[data-testid="stAppViewContainer"]{background:#fffafc!important;color:#253858!important}
 .block-container{max-width:1100px}
 h1,h2,h3,h4,p,span,label,td,[data-testid="stMarkdownContainer"]{color:#253858!important}
+h1{font-size:3rem!important}
+h2{font-size:2.25rem!important}
+h3,[data-testid="stMarkdownContainer"] h3{font-size:1.9rem!important}
+p,[data-testid="stMarkdownContainer"] p{font-size:26px!important;line-height:1.45!important}
+[data-testid="stWidgetLabel"] label,[data-testid="stCaptionContainer"]{font-size:24px!important}
+input{font-size:24px!important}
+[role="radiogroup"] label,[role="radiogroup"] label *{font-size:24px!important}
+[data-baseweb="select"] [role="button"],[data-baseweb="select"] [role="button"] *{font-size:24px!important}
 div[data-testid="stPageLink"] a,div.stButton>button:not([kind="primary"]){background:#fff!important;color:#253858!important;border:2px solid #91aee8!important}
 div.stButton>button[kind="primary"]{background:#1d4ed8!important;color:#fff!important}
 div.stButton>button[kind="primary"] *{color:#fff!important}
@@ -15,11 +26,19 @@ div.stButton>button[kind="primary"] *{color:#fff!important}
   #print-rule { position:absolute; left:0; top:0; width:100%; }
 }
 div[data-testid="stPageLink"] a,div.stButton>button{font-size:32px!important;min-height:64px}
+div[data-testid="stPageLink"] a *,div.stButton>button *{font-size:32px!important}
+[data-testid="stButton"] button,[data-testid="stButton"] button *,[data-testid="stBaseButton-secondary"],[data-testid="stBaseButton-secondary"] *,[data-testid="stBaseButton-primary"],[data-testid="stBaseButton-primary"] *{font-size:32px!important;line-height:1.15!important}
 [data-testid="stSidebar"]{background:#111827!important}
 [data-testid="stSidebar"] *{color:#fff!important;font-size:21px!important}
 [data-testid="stSidebarNav"] a{background:#111827!important;color:#fff!important;font-size:21px!important}
+[data-testid="stButton"] button,[data-testid="stBaseButton-secondary"],[data-testid="stBaseButton-primary"]{font-size:40px!important;line-height:1.15!important;min-height:96px!important;padding:16px 24px!important}
+[data-testid="stButton"] button *,[data-testid="stBaseButton-secondary"] *,[data-testid="stBaseButton-primary"] *{font-size:40px!important;line-height:1.15!important}
+div[data-testid="stPageLink"] a{font-size:40px!important;min-height:96px!important}
+div[data-testid="stPageLink"] a *{font-size:40px!important}
+[data-testid="stAppViewContainer"] button,[data-testid="stAppViewContainer"] button p,[data-testid="stAppViewContainer"] button span,[data-testid="stAppViewContainer"] button div,[data-testid="stButton"] button,[data-testid="stButton"] button p,[data-testid="stButton"] button span,[data-testid="stButton"] button div{font-size:40px!important;line-height:1.15!important}
+[data-testid="stAppViewContainer"] button{min-height:96px!important;padding:16px 24px!important}
 </style>
-""", unsafe_allow_html=True)
+""")
 st.page_link("streamlit_app.py", label="🏠 메인으로")
 st.title("✨ 나만의 규칙 만들기")
 
@@ -90,10 +109,64 @@ else:
     st.markdown(f"### {destination}행 {transport} 시간표")
     time_preview = "　".join(fmt(x) for x in times)
     st.markdown(time_preview)
-    print_html = f"<h1>{destination}행 {transport} 시간표</h1><div style='font-size:30px'>{time_preview}</div><p>시간표의 규칙을 찾아 빈칸을 채워 보세요.</p>"
+    print_html = f"<h1>{html.escape(destination)}행 {html.escape(transport)} 시간표</h1><div style='font-size:30px'>{html.escape(time_preview)}</div><p>시간표의 규칙을 찾아 빈칸을 채워 보세요.</p>"
 
 st.markdown("---")
 st.markdown("## 🖨️ 친구들과 공유하기")
-st.markdown(f'<div id="print-rule" style="background:white;color:black;padding:20px">{print_html}</div>', unsafe_allow_html=True)
+st.markdown(
+    "<div id='print-rule-preview' style='background:white;color:#000;width:100%;"
+    "height:130mm;max-height:130mm;box-sizing:border-box;padding:12mm;"
+    "overflow:hidden'>"
+    f"{print_html}</div>",
+    unsafe_allow_html=True,
+)
 import streamlit.components.v1 as components
-components.html("<button onclick='window.parent.print()' style='font-size:22px;padding:14px 24px;border-radius:12px'>출력하기</button>", height=70)
+
+print_document = (
+    "<!doctype html><html><head><meta charset='utf-8'>"
+    "<title>나만의 규칙</title>"
+    "<style>"
+    "@page{size:A4 portrait;margin:0}"
+    "html,body{width:210mm;height:297mm;margin:0;padding:0;background:#fff!important;"
+    "font-family:sans-serif;color:#000!important;-webkit-print-color-adjust:exact;"
+    "print-color-adjust:exact}"
+    "body{overflow:hidden}"
+    ".print-rule{width:210mm;height:297mm;box-sizing:border-box;"
+    "padding:18mm 20mm;overflow:hidden;background:#fff!important;color:#000!important;"
+    "break-inside:avoid;page-break-inside:avoid}"
+    ".print-rule *{background:#fff!important;color:#000!important;"
+    "box-shadow:none!important;text-shadow:none!important}"
+    "table{margin:auto;border-collapse:separate;border-spacing:8px}"
+    "h1{margin:0 0 8mm;font-size:32pt}"
+    "p{font-size:18pt}"
+    "@media print{html,body,.print-rule{background:#fff!important}"
+    ".print-rule{break-after:auto;page-break-after:auto}"
+    "}"
+    "</style></head><body>"
+    "<div class='print-rule'>"
+    + print_html
+    + "</div>"
+    + "</body></html>"
+)
+print_payload = (
+    json.dumps(print_document)
+    .replace("&", "\\u0026")
+    .replace("<", "\\u003c")
+    .replace(">", "\\u003e")
+)
+components.html(
+    "<button id='print-button' style='font-size:40px;padding:18px 28px;"
+    "min-height:96px;border-radius:12px'>출력하기</button>"
+    "<script>"
+    f"const printDocument={print_payload};"
+    "document.getElementById('print-button').addEventListener('click',()=>{"
+    "const printWindow=window.open('', '_blank');"
+    "if(!printWindow){return;}"
+    "printWindow.document.open();"
+    "printWindow.document.write(printDocument);"
+    "printWindow.document.close();"
+    "printWindow.setTimeout(()=>printWindow.print(),500);"
+    "});"
+    "</script>",
+    height=70,
+)

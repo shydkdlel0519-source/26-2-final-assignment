@@ -2,24 +2,44 @@ import random
 import streamlit as st
 
 st.set_page_config(page_title="규칙 찾기", page_icon="🍎", layout="wide")
-st.markdown("""
+st.html("""
 <style>
 .stApp,[data-testid="stAppViewContainer"]{background:#fffaf5!important;color:#253858!important}
 h1,h2,h3,h4,p,span,label,[data-testid="stMarkdownContainer"]{color:#253858!important}
+h1{font-size:3rem!important}
+h2{font-size:2.25rem!important}
+h3,[data-testid="stMarkdownContainer"] h3{font-size:1.9rem!important}
+p,[data-testid="stMarkdownContainer"] p{font-size:26px!important;line-height:1.45!important}
+[data-testid="stWidgetLabel"] label,[data-testid="stCaptionContainer"]{font-size:24px!important}
+input{font-size:24px!important}
+[role="radiogroup"] label,[role="radiogroup"] label *{font-size:24px!important}
 div[data-testid="stPageLink"] a,div.stButton>button:not([kind="primary"]){background:#fff!important;color:#253858!important;border:2px solid #91aee8!important}
 div.stButton>button[kind="primary"]{background:#1d4ed8!important;color:#fff!important}
 div.stButton>button[kind="primary"] *{color:#fff!important}
 div.stButton>button{font-size:32px!important;height:90px}
 div[data-testid="stPageLink"] a,div.stButton>button{font-size:32px!important;min-height:64px}
+div[data-testid="stPageLink"] a *,div.stButton>button *{font-size:32px!important}
+[data-testid="stButton"] button,[data-testid="stButton"] button *,
+[data-testid="stBaseButton-secondary"],[data-testid="stBaseButton-secondary"] *,
+[data-testid="stBaseButton-primary"],[data-testid="stBaseButton-primary"] *{
+font-size:48px!important;line-height:1.15!important
+}
+[data-testid="stButton"] button{font-size:48px!important;min-height:112px!important}
+[data-testid="stButton"] button,[data-testid="stBaseButton-secondary"],[data-testid="stBaseButton-primary"]{font-size:64px!important;line-height:1.05!important;min-height:132px!important;padding:18px 24px!important}
+[data-testid="stButton"] button *,[data-testid="stBaseButton-secondary"] *,[data-testid="stBaseButton-primary"] *{font-size:64px!important;line-height:1.05!important}
+div[data-testid="stPageLink"] a{font-size:40px!important;min-height:96px!important}
+div[data-testid="stPageLink"] a *{font-size:40px!important}
+[data-testid="stAppViewContainer"] button,[data-testid="stAppViewContainer"] button p,[data-testid="stAppViewContainer"] button span,[data-testid="stAppViewContainer"] button div,[data-testid="stButton"] button,[data-testid="stButton"] button p,[data-testid="stButton"] button span,[data-testid="stButton"] button div{font-size:64px!important;line-height:1.05!important}
+[data-testid="stAppViewContainer"] button{min-height:132px!important;padding:18px 24px!important}
 [data-testid="stWidgetLabel"] label{font-size:22px!important}
 [data-testid="stSidebar"]{background:#111827!important}
 [data-testid="stSidebar"] *{color:#fff!important;font-size:21px!important}
 [data-testid="stSidebarNav"] a{background:#111827!important;color:#fff!important;font-size:21px!important}
-.hint-box{background:#fff!important;color:#000!important;border:3px solid #253858;border-radius:16px;padding:18px;font-size:24px!important;font-weight:700}
+.hint-box{background:#fff!important;color:#000!important;border:3px solid #253858;border-radius:16px;padding:18px;font-size:28px!important;font-weight:700}
 .hint-box *{color:#000!important;font-size:24px!important}
 [data-testid="stAlertSuccess"],[data-testid="stAlertSuccess"] *{color:#fff!important}
 </style>
-""", unsafe_allow_html=True)
+""")
 st.page_link("streamlit_app.py", label="🏠 메인으로")
 st.title("🍎 그림 규칙 찾기")
 

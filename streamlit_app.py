@@ -2,7 +2,7 @@ import streamlit as st
 
 st.set_page_config(page_title="규칙 탐험대!", page_icon="🔎", layout="wide")
 
-st.markdown(
+st.html(
     """
     <style>
     .stApp, [data-testid="stAppViewContainer"] { background: #fffaf0 !important; color: #253858 !important; }
@@ -22,21 +22,70 @@ st.markdown(
         background: white; padding: 18px; box-shadow: 0 5px 0 #d9e7ff;
         font-size: 32px !important;
         font-weight: 800 !important;
+        width: 100% !important;
+        box-sizing: border-box;
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
     }
+    [data-testid="stColumn"] { min-width: 0 !important; }
+    [data-testid="stColumn"] > div,
+    [data-testid="stColumn"] [data-testid="stVerticalBlock"] { width: 100% !important; }
+    div[data-testid="stPageLink"] { width: 100% !important; }
+    [data-testid="stPageLink"] a { text-align: center; }
     div[data-testid="stPageLink"] a * { font-size: 32px !important; font-weight: 800 !important; }
     [data-testid="stSidebar"] { background: #111827 !important; }
     [data-testid="stSidebar"] * { color: #ffffff !important; font-size: 21px !important; }
     [data-testid="stSidebarNav"] a { background: #111827 !important; color: #ffffff !important; font-size: 21px !important; }
-    div.stButton > button { font-size: 24px !important; min-height: 54px; }
+    div.stButton > button,
+    [data-testid="stButton"] button,
+    [data-testid="stBaseButton-secondary"],
+    [data-testid="stBaseButton-primary"] {
+        font-size: 40px !important;
+        line-height: 1.15 !important;
+        min-height: 96px !important;
+        padding: 16px 24px !important;
+    }
+    div.stButton > button * ,
+    [data-testid="stButton"] button *,
+    [data-testid="stBaseButton-secondary"] *,
+    [data-testid="stBaseButton-primary"] * {
+        font-size: 40px !important;
+        line-height: 1.15 !important;
+    }
+    div[data-testid="stPageLink"] a {
+        font-size: 40px !important;
+        min-height: 190px !important;
+    }
+    div[data-testid="stPageLink"] a * { font-size: 40px !important; }
+    [data-testid="stAppViewContainer"] button,
+    [data-testid="stAppViewContainer"] button p,
+    [data-testid="stAppViewContainer"] button span,
+    [data-testid="stAppViewContainer"] button div,
+    [data-testid="stButton"] button,
+    [data-testid="stButton"] button p,
+    [data-testid="stButton"] button span,
+    [data-testid="stButton"] button div,
+    [data-testid="stBaseButton-secondary"],
+    [data-testid="stBaseButton-secondary"] p,
+    [data-testid="stBaseButton-secondary"] span,
+    [data-testid="stBaseButton-secondary"] div,
+    [data-testid="stBaseButton-primary"],
+    [data-testid="stBaseButton-primary"] p,
+    [data-testid="stBaseButton-primary"] span,
+    [data-testid="stBaseButton-primary"] div {
+        font-size: 40px !important;
+        line-height: 1.15 !important;
+    }
+    [data-testid="stAppViewContainer"] button {
+        min-height: 96px !important;
+        padding: 16px 24px !important;
+    }
     [data-testid="stColumn"] { width: 100% !important; }
     [data-testid="stColumn"] > div { width: 100% !important; }
     [data-testid="column"] { width: 100% !important; }
     </style>
-    """,
-    unsafe_allow_html=True,
+    """
 )
 
 st.title("🔎 규칙 탐험대!")

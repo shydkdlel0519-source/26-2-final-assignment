@@ -4,23 +4,38 @@ import html
 import streamlit as st
 
 st.set_page_config(page_title="도형 선택하기", page_icon="🔷", layout="wide")
-st.markdown("""
+st.html("""
 <style>
 .stApp,[data-testid="stAppViewContainer"]{background:#f8f7ff!important;color:#253858!important}
 h1,h2,h3,h4,p,span,label,[data-testid="stMarkdownContainer"]{color:#253858!important}
+h1{font-size:3rem!important}
+h2{font-size:2.25rem!important}
+h3,[data-testid="stMarkdownContainer"] h3{font-size:1.9rem!important}
+p,[data-testid="stMarkdownContainer"] p{font-size:26px!important;line-height:1.45!important}
+[data-testid="stWidgetLabel"] label,[data-testid="stCaptionContainer"]{font-size:24px!important}
+input{font-size:24px!important}
+[role="radiogroup"] label,[role="radiogroup"] label *{font-size:24px!important}
 div[data-testid="stPageLink"] a,div.stButton>button:not([kind="primary"]){background:#fff!important;color:#253858!important;border:2px solid #91aee8!important}
 div.stButton>button[kind="primary"]{background:#1d4ed8!important;color:#fff!important}
 div.stButton>button[kind="primary"] *{color:#fff!important}
 .shape-card{background:white;border:3px solid #b9c7e8;border-radius:20px;text-align:center;padding:8px;min-height:210px}
 div[data-testid="stPageLink"] a,div.stButton>button{font-size:32px!important;min-height:64px}
+div[data-testid="stPageLink"] a *,div.stButton>button *{font-size:32px!important}
+[data-testid="stButton"] button,[data-testid="stButton"] button *,[data-testid="stBaseButton-secondary"],[data-testid="stBaseButton-secondary"] *,[data-testid="stBaseButton-primary"],[data-testid="stBaseButton-primary"] *{font-size:32px!important;line-height:1.15!important}
 [data-testid="stSidebar"]{background:#111827!important}
 [data-testid="stSidebar"] *{color:#fff!important;font-size:21px!important}
 [data-testid="stSidebarNav"] a{background:#111827!important;color:#fff!important;font-size:21px!important}
-.hint-box{background:#fff!important;color:#000!important;border:3px solid #253858;border-radius:16px;padding:18px;font-size:24px!important;font-weight:700}
+.hint-box{background:#fff!important;color:#000!important;border:3px solid #253858;border-radius:16px;padding:18px;font-size:28px!important;font-weight:700}
 .hint-box *{color:#000!important;font-size:24px!important}
 [data-testid="stAlertSuccess"],[data-testid="stAlertSuccess"] *{color:#fff!important}
+[data-testid="stButton"] button,[data-testid="stBaseButton-secondary"],[data-testid="stBaseButton-primary"]{font-size:40px!important;line-height:1.15!important;min-height:96px!important;padding:16px 24px!important}
+[data-testid="stButton"] button *,[data-testid="stBaseButton-secondary"] *,[data-testid="stBaseButton-primary"] *{font-size:40px!important;line-height:1.15!important}
+div[data-testid="stPageLink"] a{font-size:40px!important;min-height:96px!important}
+div[data-testid="stPageLink"] a *{font-size:40px!important}
+[data-testid="stAppViewContainer"] button,[data-testid="stAppViewContainer"] button p,[data-testid="stAppViewContainer"] button span,[data-testid="stAppViewContainer"] button div,[data-testid="stButton"] button,[data-testid="stButton"] button p,[data-testid="stButton"] button span,[data-testid="stButton"] button div{font-size:40px!important;line-height:1.15!important}
+[data-testid="stAppViewContainer"] button{min-height:96px!important;padding:16px 24px!important}
 </style>
-""", unsafe_allow_html=True)
+""")
 
 st.page_link("streamlit_app.py", label="🏠 메인으로")
 st.title("🔷 도형 선택하기")
@@ -66,6 +81,8 @@ def make_problem(level):
         rule = random.choice(["increase", "decrease", "clockwise"])
     if level >= 6:
         rule = random.choice(["increase", "complex"])
+    if shape == "triangle" and rule in ("clockwise", "complex"):
+        rule = random.choice(["increase", "decrease"])
 
     colors = PALETTES[0 if level < 3 else 1]
     states = []
@@ -212,9 +229,6 @@ for i, candidate in enumerate(p["candidates"]):
             st.session_state.shape_feedback = ""
             st.rerun()
 
-if st.session_state.shape_selected is not None:
-    st.info(f"{st.session_state.shape_selected + 1}번 도형을 선택했어요.")
-
 if st.button("✅ 정답 확인", use_container_width=True):
     if st.session_state.shape_selected is None:
         st.warning("먼저 도형을 선택해 주세요.")
@@ -244,13 +258,13 @@ if st.session_state.shape_feedback == "correct":
         elif p["shape"] == "circle":
             st.caption("원에서 색칠된 면이 위쪽부터 시계 방향으로 한 조각씩 이동해요.")
         else:
-            st.caption("도형의 색칠된 면이 문제에 표시된 시계 방향 순서로 한 칸씩 이동해요.")
+            st.caption("사각형의 색칠된 면이 위쪽 왼쪽부터 오른쪽으로, 아래쪽은 오른쪽부터 왼쪽으로 이어지는 시계 방향 순서로 한 칸씩 이동해요.")
     elif p["rule"] == "increase":
         st.caption("색칠되는 면의 수가 하나씩 늘어요.")
     elif p["rule"] == "decrease":
         st.caption("색칠되는 면의 수가 하나씩 줄어요.")
     else:
-        st.caption("면의 위치와 색의 배열을 함께 살펴보세요.")
+        st.caption("색칠된 면은 시계 방향 순서로 이동하고, 위치와 색의 배열도 함께 바뀌어요.")
     if st.button("다음 문제 ➡️", use_container_width=True):
         st.session_state.shape_problem = make_problem(st.session_state.shape_level)
         st.session_state.shape_selected = None
