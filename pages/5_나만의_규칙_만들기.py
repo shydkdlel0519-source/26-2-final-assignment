@@ -11,7 +11,12 @@ from custom_components.shape_canvas import shape_canvas
 st.set_page_config(page_title="나만의 규칙 만들기", page_icon="✨", layout="wide")
 st.markdown("""
 <style>
-.stApp{background:#fffafc}.block-container{max-width:1100px}h1,h2,h3,p,label{color:#253858!important}
+.stApp,[data-testid="stAppViewContainer"]{background:#fffafc!important;color:#253858!important}
+.block-container{max-width:1100px}
+h1,h2,h3,h4,p,span,label,td,[data-testid="stMarkdownContainer"]{color:#253858!important}
+div[data-testid="stPageLink"] a,div.stButton>button:not([kind="primary"]){background:#fff!important;color:#253858!important;border:2px solid #91aee8!important}
+div.stButton>button[kind="primary"]{background:#1d4ed8!important;color:#fff!important}
+div.stButton>button[kind="primary"] *{color:#fff!important}
 @media print{
   header,[data-testid="stSidebar"],[data-testid="stToolbar"],.stPageLink,.stButton,iframe{display:none!important}
   .block-container{max-width:none;padding:0}.print-area{display:block!important}
@@ -38,7 +43,7 @@ if kind == "표 채우기":
     for r in range(size):
         html += "<tr>"
         for c in range(size):
-            html += "<td style='width:75px;height:75px;border:3px solid #77a;border-radius:14px;text-align:center;font-size:26px'>" + ("□" if (r,c)==(blank_r,blank_c) else str(grid[r][c])) + "</td>"
+            html += "<td style='width:75px;height:75px;border:3px solid #77a;border-radius:14px;text-align:center;font-size:26px;color:#253858'>" + ("□" if (r,c)==(blank_r,blank_c) else str(grid[r][c])) + "</td>"
         html += "</tr>"
     html += "</table>"
     st.markdown(html, unsafe_allow_html=True)
@@ -60,7 +65,7 @@ elif kind == "규칙 찾기":
         st.session_state.creator_pattern = ["사과","바나나","사과","바나나"]
         st.rerun()
     preview = " ".join(icons[x] for x in st.session_state.creator_pattern) + "  □"
-    st.markdown(f"<div style='font-size:55px;text-align:center;padding:20px'>{preview}</div>", unsafe_allow_html=True)
+    st.markdown(f"<div style='font-size:55px;text-align:center;padding:20px;color:#253858'>{preview}</div>", unsafe_allow_html=True)
 
 elif kind == "도형 칠하기":
     shape = st.selectbox("도형", ["square","circle","triangle"], format_func=lambda x: {"square":"사각형","circle":"원","triangle":"삼각형"}[x])

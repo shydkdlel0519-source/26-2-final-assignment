@@ -2,7 +2,16 @@ import random
 import streamlit as st
 
 st.set_page_config(page_title="규칙 찾기", page_icon="🍎", layout="wide")
-st.markdown("<style>.stApp{background:#fffaf5}.block-container{max-width:1050px}h1,h2,h3,p,label{color:#253858!important}div.stButton>button{font-size:32px!important;height:90px}</style>", unsafe_allow_html=True)
+st.markdown("""
+<style>
+.stApp,[data-testid="stAppViewContainer"]{background:#fffaf5!important;color:#253858!important}
+h1,h2,h3,h4,p,span,label,[data-testid="stMarkdownContainer"]{color:#253858!important}
+div[data-testid="stPageLink"] a,div.stButton>button:not([kind="primary"]){background:#fff!important;color:#253858!important;border:2px solid #91aee8!important}
+div.stButton>button[kind="primary"]{background:#1d4ed8!important;color:#fff!important}
+div.stButton>button[kind="primary"] *{color:#fff!important}
+div.stButton>button{font-size:32px!important;height:90px}
+</style>
+""", unsafe_allow_html=True)
 st.page_link("streamlit_app.py", label="🏠 처음으로")
 st.title("🍎 그림 규칙 찾기")
 
@@ -54,9 +63,9 @@ for i, col in enumerate(cols):
     with col:
         if i == p["blank"]:
             chosen = st.session_state.pattern_selected
-            st.markdown(f"<div style='height:95px;border:5px dashed #627cff;border-radius:20px;background:white;text-align:center;font-size:55px'>{icons[chosen] if chosen else '?'}</div>", unsafe_allow_html=True)
+            st.markdown(f"<div style='height:95px;border:5px dashed #627cff;border-radius:20px;background:white;text-align:center;font-size:55px;color:#253858'>{icons[chosen] if chosen else '?'}</div>", unsafe_allow_html=True)
         else:
-            st.markdown(f"<div style='height:95px;border:3px solid #b9d4ff;border-radius:20px;background:white;text-align:center;font-size:55px'>{icons[p['sequence'][i]]}</div>", unsafe_allow_html=True)
+            st.markdown(f"<div style='height:95px;border:3px solid #b9d4ff;border-radius:20px;background:white;text-align:center;font-size:55px;color:#253858'>{icons[p['sequence'][i]]}</div>", unsafe_allow_html=True)
 
 st.markdown("#### 그림 후보")
 choice_cols = st.columns(len(p["choices"]))

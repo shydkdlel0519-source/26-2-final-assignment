@@ -9,7 +9,15 @@ if str(ROOT) not in sys.path:
 from custom_components.shape_canvas import shape_canvas
 
 st.set_page_config(page_title="도형 칠하기", page_icon="🔷", layout="wide")
-st.markdown("<style>.stApp{background:#f8f7ff}.block-container{max-width:1200px}h1,h2,h3,p,label{color:#253858!important}</style>", unsafe_allow_html=True)
+st.markdown("""
+<style>
+.stApp,[data-testid="stAppViewContainer"]{background:#f8f7ff!important;color:#253858!important}
+h1,h2,h3,h4,p,span,label,[data-testid="stMarkdownContainer"]{color:#253858!important}
+div[data-testid="stPageLink"] a,div.stButton>button:not([kind="primary"]){background:#fff!important;color:#253858!important;border:2px solid #91aee8!important}
+div.stButton>button[kind="primary"]{background:#1d4ed8!important;color:#fff!important}
+div.stButton>button[kind="primary"] *{color:#fff!important}
+</style>
+""", unsafe_allow_html=True)
 st.page_link("streamlit_app.py", label="🏠 처음으로")
 st.title("🔷 도형 칠하기")
 

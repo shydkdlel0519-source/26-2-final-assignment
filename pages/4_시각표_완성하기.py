@@ -2,7 +2,16 @@ import random
 import streamlit as st
 
 st.set_page_config(page_title="시간표 채우기", page_icon="🚌", layout="wide")
-st.markdown("<style>.stApp{background:#f5fff8}.block-container{max-width:1000px}h1,h2,h3,p,label{color:#253858!important}div.stButton>button{font-size:22px!important}</style>", unsafe_allow_html=True)
+st.markdown("""
+<style>
+.stApp,[data-testid="stAppViewContainer"]{background:#f5fff8!important;color:#253858!important}
+h1,h2,h3,h4,p,span,label,[data-testid="stMarkdownContainer"]{color:#253858!important}
+div[data-testid="stPageLink"] a,div.stButton>button:not([kind="primary"]){background:#fff!important;color:#253858!important;border:2px solid #91aee8!important}
+div.stButton>button[kind="primary"]{background:#1d4ed8!important;color:#fff!important}
+div.stButton>button[kind="primary"] *{color:#fff!important}
+div.stButton>button{font-size:22px!important}
+</style>
+""", unsafe_allow_html=True)
 st.page_link("streamlit_app.py", label="🏠 처음으로")
 st.title("🚌 시간표 채우기")
 
@@ -54,9 +63,9 @@ for i, col in enumerate(cols):
     with col:
         if i in p["blanks"]:
             value = st.session_state.time_selected.get(i)
-            col.markdown(f"<div style='border:4px dashed #60a5fa;border-radius:18px;height:95px;text-align:center;padding:18px;font-size:20px;background:white'>{value or '빈칸'}</div>", unsafe_allow_html=True)
+            col.markdown(f"<div style='border:4px dashed #60a5fa;border-radius:18px;height:95px;text-align:center;padding:18px;font-size:20px;background:white;color:#253858'>{value or '빈칸'}</div>", unsafe_allow_html=True)
         else:
-            col.markdown(f"<div style='border:3px solid #86efac;border-radius:18px;height:95px;text-align:center;padding:22px;font-size:20px;background:white'>{fmt(p['times'][i])}</div>", unsafe_allow_html=True)
+            col.markdown(f"<div style='border:3px solid #86efac;border-radius:18px;height:95px;text-align:center;padding:22px;font-size:20px;background:white;color:#253858'>{fmt(p['times'][i])}</div>", unsafe_allow_html=True)
 
 st.markdown("#### 알맞은 시각을 선택해요")
 choice_cols = st.columns(4)

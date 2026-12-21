@@ -5,8 +5,17 @@ st.set_page_config(page_title="규칙 탐험대!", page_icon="🔎", layout="wid
 st.markdown(
     """
     <style>
-    .stApp { background: #fffaf0; }
-    h1, h2, h3, p, label { color: #253858 !important; }
+    .stApp, [data-testid="stAppViewContainer"] { background: #fffaf0 !important; color: #253858 !important; }
+    h1, h2, h3, h4, h5, h6, p, span, label,
+    [data-testid="stMarkdownContainer"] { color: #253858 !important; }
+    [data-baseweb="tag"], [data-baseweb="input"] * { color: #253858 !important; }
+    div.stButton > button:not([kind="primary"]),
+    div[data-testid="stPageLink"] a {
+        background: #ffffff !important; color: #253858 !important;
+        border: 2px solid #91aee8 !important;
+    }
+    div.stButton > button[kind="primary"] { background: #1d4ed8 !important; color: #ffffff !important; }
+    div.stButton > button[kind="primary"] * { color: #ffffff !important; }
     .block-container { max-width: 1100px; padding-top: 2rem; }
     div[data-testid="stPageLink"] a {
         min-height: 185px; border: 3px solid #d9e7ff; border-radius: 24px;

@@ -2,7 +2,16 @@ import random
 import streamlit as st
 
 st.set_page_config(page_title="표 채우기", page_icon="🔢", layout="wide")
-st.markdown("<style>.stApp{background:#f7fbff}.block-container{max-width:1000px}h1,h2,h3,p,label{color:#253858!important}button{font-size:22px!important}</style>", unsafe_allow_html=True)
+st.markdown("""
+<style>
+.stApp,[data-testid="stAppViewContainer"]{background:#f7fbff!important;color:#253858!important}
+h1,h2,h3,h4,p,span,label,[data-testid="stMarkdownContainer"]{color:#253858!important}
+div[data-testid="stPageLink"] a,div.stButton>button:not([kind="primary"]){background:#fff!important;color:#253858!important;border:2px solid #91aee8!important}
+div.stButton>button[kind="primary"]{background:#1d4ed8!important;color:#fff!important}
+div.stButton>button[kind="primary"] *{color:#fff!important}
+button{font-size:22px!important}
+</style>
+""", unsafe_allow_html=True)
 st.page_link("streamlit_app.py", label="🏠 처음으로", icon="🏠")
 st.title("🔢 표 채우기")
 
@@ -48,9 +57,9 @@ for r in range(p["size"]):
     table_html += "<tr>"
     for c in range(p["size"]):
         if (r, c) in p["blanks"]:
-            table_html += f"<td style='width:85px;height:85px;border:4px dashed #6284ff;border-radius:18px;background:white;text-align:center;font-size:28px;color:#6284ff'>?</td>"
+            table_html += f"<td style='width:85px;height:85px;border:4px dashed #6284ff;border-radius:18px;background:white;text-align:center;font-size:28px;font-weight:bold;color:#253858'>?</td>"
         else:
-            table_html += f"<td style='width:85px;height:85px;border:3px solid #90b8ff;border-radius:18px;background:white;text-align:center;font-size:28px;font-weight:bold'>{p['grid'][r][c]}</td>"
+            table_html += f"<td style='width:85px;height:85px;border:3px solid #90b8ff;border-radius:18px;background:white;text-align:center;font-size:28px;font-weight:bold;color:#253858'>{p['grid'][r][c]}</td>"
     table_html += "</tr>"
 table_html += "</table>"
 st.markdown(table_html, unsafe_allow_html=True)
