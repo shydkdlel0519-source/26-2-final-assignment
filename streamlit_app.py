@@ -40,4 +40,4 @@ for i, (name, icon, description, page) in enumerate(activities):
             f"<p style='text-align:center;font-size:19px'>{description}</p></div>",
             unsafe_allow_html=True,
         )
-        st.page_link(page, label=f"{name} 시작하기", icon="👉", use_container_width=True)
+        st.page_link(page, label=f"{name} 시작하기", icon="👉")
