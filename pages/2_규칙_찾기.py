@@ -106,7 +106,7 @@ if st.button("✅ 정답 확인", use_container_width=True):
 
 if st.session_state.pattern_feedback == "correct":
     group = " - ".join(p["pattern"])
-    st.success(f"🎉 정답! 반복 세트는 {group}예요.")
+    st.markdown(f'<div style="background:#15803d!important;color:#fff!important;border-radius:16px;padding:18px;font-size:24px;font-weight:700">🎉 정답! 반복 세트는 {group}예요.</div>', unsafe_allow_html=True)
     st.markdown("<div style='border:4px solid red;border-radius:18px;padding:12px;text-align:center;font-size:32px'>" + " ".join(icons[n] for n in p["pattern"]) + "</div>", unsafe_allow_html=True)
     if st.button("다음 문제 ➡️", use_container_width=True):
         st.session_state.pattern_problem = make_pattern(st.session_state.pattern_level)

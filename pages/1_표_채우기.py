@@ -101,7 +101,7 @@ if st.button("✅ 정답 확인", use_container_width=True):
         st.session_state.table_feedback = "wrong"
 
 if st.session_state.table_feedback == "correct":
-    st.success("🎉 잘했어요! 가로로 숫자가 일정한 만큼 변했나요?")
+    st.markdown('<div style="background:#15803d!important;color:#fff!important;border-radius:16px;padding:18px;font-size:24px;font-weight:700">🎉 잘했어요! 가로로 숫자가 일정한 만큼 변했나요?</div>', unsafe_allow_html=True)
     if st.button("다음 문제 ➡️", use_container_width=True):
         st.session_state.table_problem = make_problem(st.session_state.table_level)
         st.session_state.table_feedback = ""

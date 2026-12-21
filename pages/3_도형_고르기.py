@@ -230,7 +230,7 @@ if st.button("✅ 정답 확인", use_container_width=True):
             st.session_state.shape_feedback = "wrong"
 
 if st.session_state.shape_feedback == "correct":
-    st.success("🎉 정답! 도형 사이의 색칠 규칙을 잘 찾았어요.")
+    st.markdown('<div style="background:#15803d!important;color:#fff!important;border-radius:16px;padding:18px;font-size:24px;font-weight:700">🎉 정답! 도형 사이의 색칠 규칙을 잘 찾았어요.</div>', unsafe_allow_html=True)
     completed = list(p["states"])
     completed[p["blank"]] = p["answer"]
     completed_html = "".join(
