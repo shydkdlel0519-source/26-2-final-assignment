@@ -1,0 +1,58 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <style>
+    body{margin:0;font-family:sans-serif;background:white}.wrap{max-width:700px;margin:auto;text-align:center}
+    svg{width:min(85vw,620px);height:min(85vw,620px);touch-action:none}
+    .hint{font-size:18px;color:#40516f;margin:8px}
+  </style>
+</head>
+<body>
+  <div class="wrap"><svg id="canvas" viewBox="0 0 300 300" aria-label="도형 칠하기"></svg><div class="hint" id="hint"></div></div>
+  <script>
+    const Streamlit = {
+      setComponentReady: () => window.parent.postMessage({type:"streamlit:componentReady", apiVersion:1}, "*"),
+      setFrameHeight: h => window.parent.postMessage({type:"streamlit:setFrameHeight", height:h}, "*"),
+      setComponentValue: v => window.parent.postMessage({type:"streamlit:setComponentValue", value:v, dataType:"json"}, "*")
+    };
+    let args={}; let segments=[]; let pointerStart=null;
+    function send(v){Streamlit.setComponentValue(v)}
+    function chosenColor(){return (typeof args.selected==="string"?args.selected:"#ef4444")}
+    function segment(x,y,w,h,index){const ns="http://www.w3.org/2000/svg"; const r=document.createElementNS(ns,"rect");r.setAttribute("x",x);r.setAttribute("y",y);r.setAttribute("width",w);r.setAttribute("height",h);r.setAttribute("fill",args.colors[index]||"white");r.setAttribute("stroke","#333");r.setAttribute("stroke-width","3");r.dataset.index=index;r.addEventListener("click",()=>{const ev={segments:args.colors.map((s,i)=>i===index?chosenColor():args.colors[i]||"#fff"),action:"paint",index};send(ev)});return r}
+    function redraw(){
+      const svg=document.getElementById("canvas"); svg.innerHTML="";
+      if(args.shape==="circle"){
+        const n=args.divisions||6, cx=150,cy=150,r=120;
+        segments=[];
+        for(let i=0;i<n;i++){const a=i*360/n-90,b=(i+1)*360/n-90;const p=(deg)=>[cx+r*Math.cos(deg*Math.PI/180),cy+r*Math.sin(deg*Math.PI/180)];
+          const [x1,y1]=p(a),[x2,y2]=p(b);const d=`M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${b-a>180?1:0} 1 ${x2} ${y2} Z`;segments.push(d)}
+        segments.forEach((d,i)=>{const ns="http://www.w3.org/2000/svg";const p=document.createElementNS(ns,"path");p.setAttribute("d",d);p.setAttribute("fill",args.colors[i]||"white");p.setAttribute("stroke","#333");p.setAttribute("stroke-width","3");p.addEventListener("click",()=>send({segments:args.colors.map((_,j)=>j===i?chosenColor():args.colors[j]||"#fff"),action:"paint",index:i}));svg.appendChild(p)})
+      }else{
+        const n=args.divisions||4;
+        segments=[];
+        if(args.shape==="triangle"){
+          for(let i=0;i<n;i++){segments.push([i/n,1/n])}
+          const ns="http://www.w3.org/2000/svg";
+          for(let i=0;i<n;i++){const p=document.createElementNS(ns,"polygon");let x1=150-i*120/n,x2=150+(i*120/n);p.setAttribute("points",`${150},25 ${150-(n-i)*120/n},275 ${150+(i+1)*120/n},275`);p.setAttribute("fill",args.colors[i]||"white");p.setAttribute("stroke","#333");p.setAttribute("stroke-width","3");svg.appendChild(p)}
+        }else{
+          const cols=Math.ceil(Math.sqrt(n)),rows=Math.ceil(n/cols), cw=240/cols,ch=240/rows;
+          for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){if(segments.length<n)svg.appendChild(segment(30+c*cw,30+r*ch,cw,ch,segments.length),segments.push([c,r]))}
+        }
+      }
+      document.getElementById("hint").textContent=args.editor?"캔버스 안에서 위아래 또는 좌우로 드래그해 나눠 보세요.":"칸을 눌러 색칠해요.";
+    }
+    window.addEventListener("message",e=>{
+      if(e.data.type==="streamlit:render"){args=e.data.args||{};redraw();Streamlit.setFrameHeight(680)}
+    });
+    const svgEl=()=>document.getElementById("canvas");
+    svgEl().addEventListener("pointerdown",e=>{pointerStart={x:e.clientX,y:e.clientY}});
+    svgEl().addEventListener("pointerup",e=>{
+      if(!pointerStart||!args.editor)return;let dx=e.clientX-pointerStart.x,dy=e.clientY-pointerStart.y;
+      if(Math.max(Math.abs(dx),Math.abs(dy))>35){send({segments:[],action:"split",direction:Math.abs(dx)>Math.abs(dy)?"vertical":"horizontal"})}
+      pointerStart=null;
+    });
+    Streamlit.setComponentReady();
+  </script>
+</body>
+</html>

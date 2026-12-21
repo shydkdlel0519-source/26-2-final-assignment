@@ -1,0 +1,91 @@
+import random
+import streamlit as st
+
+st.set_page_config(page_title="규칙 찾기", page_icon="🍎", layout="wide")
+st.markdown("<style>.stApp{background:#fffaf5}.block-container{max-width:1050px}h1,h2,h3,p,label{color:#253858!important}div.stButton>button{font-size:32px!important;height:90px}</style>", unsafe_allow_html=True)
+st.page_link("streamlit_app.py", label="🏠 처음으로")
+st.title("🍎 그림 규칙 찾기")
+
+if "pattern_level" not in st.session_state:
+    st.session_state.pattern_level = 1
+if "pattern_streak" not in st.session_state:
+    st.session_state.pattern_streak = 0
+if "pattern_problem" not in st.session_state:
+    st.session_state.pattern_problem = None
+if "pattern_selected" not in st.session_state:
+    st.session_state.pattern_selected = None
+if "pattern_feedback" not in st.session_state:
+    st.session_state.pattern_feedback = ""
+
+icons = {"사과":"🍎","바나나":"🍌","자동차":"🚗","별":"⭐","하트":"❤️","강아지":"🐶","꽃":"🌸"}
+
+def make_pattern(level):
+    kind_count = 2 if level <= 2 else 3 if level <= 4 else 4
+    names = list(icons)[:kind_count]
+    repeats = 2 if level <= 2 else 3 if level <= 4 else 4
+    sequence = (names * ((repeats + kind_count - 1) // kind_count + 1))[:repeats * kind_count]
+    blank = random.choice(range(kind_count, len(sequence)))
+    # Keep the visible prefix long enough to reveal the repeating set.
+    answer = sequence[blank]
+    pool = list(icons)
+    choices = random.sample([n for n in pool if n not in names], 4 - len(names)) + names
+    choices = choices[:4]
+    random.shuffle(choices)
+    choices = list(dict.fromkeys(choices))
+    while len(choices) < 4:
+        choices.append(random.choice([n for n in pool if n not in choices]))
+    if answer not in choices:
+        choices[random.randrange(len(choices))] = answer
+    random.shuffle(choices)
+    return {"pattern": names, "sequence": sequence, "blank": blank, "answer": answer, "choices": choices}
+
+if st.session_state.pattern_problem is None:
+    st.session_state.pattern_problem = make_pattern(st.session_state.pattern_level)
+p = st.session_state.pattern_problem
+st.markdown(f"**현재 단계: {st.session_state.pattern_level}단계**　　⭐ 연속 정답: {st.session_state.pattern_streak}개")
+st.markdown("### 빈칸에 들어갈 그림을 골라요!")
+
+for idx, name in enumerate(p["sequence"]):
+    if idx == p["blank"]:
+        st.session_state.setdefault("pattern_blank_placeholder", "?")
+
+cols = st.columns(len(p["sequence"]))
+for i, col in enumerate(cols):
+    with col:
+        if i == p["blank"]:
+            chosen = st.session_state.pattern_selected
+            st.markdown(f"<div style='height:95px;border:5px dashed #627cff;border-radius:20px;background:white;text-align:center;font-size:55px'>{icons[chosen] if chosen else '?'}</div>", unsafe_allow_html=True)
+        else:
+            st.markdown(f"<div style='height:95px;border:3px solid #b9d4ff;border-radius:20px;background:white;text-align:center;font-size:55px'>{icons[p['sequence'][i]]}</div>", unsafe_allow_html=True)
+
+st.markdown("#### 그림 후보")
+choice_cols = st.columns(len(p["choices"]))
+for i, name in enumerate(p["choices"]):
+    if choice_cols[i].button(f"{icons[name]}\n{name}", key=f"pattern_choice_{i}", use_container_width=True):
+        st.session_state.pattern_selected = name
+        st.session_state.pattern_feedback = ""
+        st.rerun()
+
+if st.button("✅ 정답 확인", use_container_width=True):
+    if st.session_state.pattern_selected is None:
+        st.warning("먼저 그림을 선택해 주세요.")
+    elif st.session_state.pattern_selected == p["answer"]:
+        st.session_state.pattern_streak += 1
+        if st.session_state.pattern_streak > 0 and st.session_state.pattern_streak % 2 == 0:
+            st.session_state.pattern_level = min(5, st.session_state.pattern_level + 1)
+        st.session_state.pattern_feedback = "correct"
+        st.balloons()
+    else:
+        st.session_state.pattern_feedback = "wrong"
+
+if st.session_state.pattern_feedback == "correct":
+    group = " - ".join(p["pattern"])
+    st.success(f"🎉 정답! 반복 세트는 {group}예요.")
+    st.markdown("<div style='border:4px solid red;border-radius:18px;padding:12px;text-align:center;font-size:32px'>" + " ".join(icons[n] for n in p["pattern"]) + "</div>", unsafe_allow_html=True)
+    if st.button("다음 문제 ➡️", use_container_width=True):
+        st.session_state.pattern_problem = make_pattern(st.session_state.pattern_level)
+        st.session_state.pattern_selected = None
+        st.session_state.pattern_feedback = ""
+        st.rerun()
+elif st.session_state.pattern_feedback == "wrong":
+    st.warning("💡 힌트: 처음에 나온 그림들이 어떤 순서로 반복되는지 살펴보자!")

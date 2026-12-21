@@ -1,0 +1,83 @@
+import random
+import streamlit as st
+
+st.set_page_config(page_title="표 채우기", page_icon="🔢", layout="wide")
+st.markdown("<style>.stApp{background:#f7fbff}.block-container{max-width:1000px}h1,h2,h3,p,label{color:#253858!important}button{font-size:22px!important}</style>", unsafe_allow_html=True)
+st.page_link("streamlit_app.py", label="🏠 처음으로", icon="🏠")
+st.title("🔢 표 채우기")
+
+if "table_level" not in st.session_state:
+    st.session_state.table_level = 1
+if "table_streak" not in st.session_state:
+    st.session_state.table_streak = 0
+if "table_problem" not in st.session_state:
+    st.session_state.table_problem = None
+if "table_feedback" not in st.session_state:
+    st.session_state.table_feedback = ""
+
+
+def make_problem(level):
+    size = 3 if level <= 4 else 4 if level <= 5 else 5
+    step = 1 if level == 1 else 2 if level == 2 else 3 if level == 3 else random.choice([1, 2, 3, 4])
+    operation = "덧셈" if level < 4 or random.random() < 0.65 else "뺄셈"
+    grid = []
+    for r in range(size):
+        start = random.randint(1, 5) + r * random.randint(0, 2)
+        if operation == "덧셈":
+            row = [start + c * step for c in range(size)]
+        else:
+            start = random.randint(max(step * (size - 1) + 1, 8), 30)
+            row = [start - c * step for c in range(size)]
+        grid.append(row)
+    flat = [(r, c) for r in range(size) for c in range(size)]
+    blank_count = 1 if level <= 3 else 2 if level <= 5 else 3
+    blanks = random.sample(flat, blank_count)
+    return {"size": size, "grid": grid, "blanks": blanks, "operation": operation, "step": step}
+
+
+if st.session_state.table_problem is None:
+    st.session_state.table_problem = make_problem(st.session_state.table_level)
+
+p = st.session_state.table_problem
+st.markdown(f"**현재 단계: {st.session_state.table_level}단계**　　⭐ 연속 정답: {st.session_state.table_streak}개")
+st.markdown("각 줄을 가로로 읽고 빈칸의 수를 찾아보세요.")
+
+answers = {}
+table_html = "<table style='margin:auto;border-collapse:separate;border-spacing:12px'>"
+for r in range(p["size"]):
+    table_html += "<tr>"
+    for c in range(p["size"]):
+        if (r, c) in p["blanks"]:
+            table_html += f"<td style='width:85px;height:85px;border:4px dashed #6284ff;border-radius:18px;background:white;text-align:center;font-size:28px;color:#6284ff'>?</td>"
+        else:
+            table_html += f"<td style='width:85px;height:85px;border:3px solid #90b8ff;border-radius:18px;background:white;text-align:center;font-size:28px;font-weight:bold'>{p['grid'][r][c]}</td>"
+    table_html += "</tr>"
+table_html += "</table>"
+st.markdown(table_html, unsafe_allow_html=True)
+
+st.subheader("빈칸에 들어갈 수")
+blank_cols = st.columns(max(1, len(p["blanks"])))
+for i, (r, c) in enumerate(p["blanks"]):
+    answers[(r, c)] = blank_cols[i % len(blank_cols)].number_input(
+        f"{r + 1}줄 {c + 1}칸", min_value=0, max_value=99, value=0, step=1, key=f"table_answer_{r}_{c}"
+    )
+
+if st.button("✅ 정답 확인", use_container_width=True):
+    correct = all(answers[(r, c)] == p["grid"][r][c] for r, c in p["blanks"])
+    if correct:
+        st.session_state.table_streak += 1
+        if st.session_state.table_streak > 0 and st.session_state.table_streak % 2 == 0:
+            st.session_state.table_level = min(6, st.session_state.table_level + 1)
+        st.session_state.table_feedback = "correct"
+        st.balloons()
+    else:
+        st.session_state.table_feedback = "wrong"
+
+if st.session_state.table_feedback == "correct":
+    st.success("🎉 잘했어요! 가로로 숫자가 일정한 만큼 변했나요?")
+    if st.button("다음 문제 ➡️", use_container_width=True):
+        st.session_state.table_problem = make_problem(st.session_state.table_level)
+        st.session_state.table_feedback = ""
+        st.rerun()
+elif st.session_state.table_feedback == "wrong":
+    st.warning("💡 힌트: 왼쪽에서 오른쪽으로 숫자가 얼마나 커지거나 작아지는지 살펴볼까요?")

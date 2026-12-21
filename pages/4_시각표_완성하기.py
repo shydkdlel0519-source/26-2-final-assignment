@@ -1,0 +1,91 @@
+import random
+import streamlit as st
+
+st.set_page_config(page_title="시간표 채우기", page_icon="🚌", layout="wide")
+st.markdown("<style>.stApp{background:#f5fff8}.block-container{max-width:1000px}h1,h2,h3,p,label{color:#253858!important}div.stButton>button{font-size:22px!important}</style>", unsafe_allow_html=True)
+st.page_link("streamlit_app.py", label="🏠 처음으로")
+st.title("🚌 시간표 채우기")
+
+if "time_level" not in st.session_state:
+    st.session_state.time_level = 1
+if "time_streak" not in st.session_state:
+    st.session_state.time_streak = 0
+if "time_problem" not in st.session_state:
+    st.session_state.time_problem = None
+if "time_feedback" not in st.session_state:
+    st.session_state.time_feedback = ""
+if "time_selected" not in st.session_state:
+    st.session_state.time_selected = {}
+
+
+def fmt(minutes):
+    h = minutes // 60
+    m = minutes % 60
+    period = "오전" if h < 12 else "오후"
+    display_h = h if h <= 12 else h - 12
+    return f"{period} {display_h}:{m:02d}"
+
+
+def make_time_problem(level):
+    interval = 60 if level == 1 else 30 if level == 2 else 10
+    start = random.choice([8 * 60, 9 * 60, 10 * 60])
+    count = 5
+    times = [start + i * interval for i in range(count)]
+    blank_positions = random.sample(range(1, count - 1), 1)
+    answer = times[blank_positions[0]]
+    candidates = {answer}
+    while len(candidates) < 4:
+        candidates.add(answer + random.choice([-60, -30, -10, 10, 30, 60]))
+    candidates = [x for x in candidates if 0 <= x < 24 * 60]
+    if len(candidates) < 4:
+        candidates = list({answer, answer + interval, answer - interval, answer + 2 * interval})
+    random.shuffle(candidates)
+    return {"times": times, "blanks": blank_positions, "answer": answer, "choices": candidates[:4], "interval": interval}
+
+
+if st.session_state.time_problem is None:
+    st.session_state.time_problem = make_time_problem(st.session_state.time_level)
+p = st.session_state.time_problem
+st.markdown(f"**현재 단계: {st.session_state.time_level}단계**　　⭐ 연속 정답: {st.session_state.time_streak}개")
+st.markdown("### 🚌 서울행 버스 시간표")
+
+cols = st.columns(len(p["times"]))
+for i, col in enumerate(cols):
+    with col:
+        if i in p["blanks"]:
+            value = st.session_state.time_selected.get(i)
+            col.markdown(f"<div style='border:4px dashed #60a5fa;border-radius:18px;height:95px;text-align:center;padding:18px;font-size:20px;background:white'>{value or '빈칸'}</div>", unsafe_allow_html=True)
+        else:
+            col.markdown(f"<div style='border:3px solid #86efac;border-radius:18px;height:95px;text-align:center;padding:22px;font-size:20px;background:white'>{fmt(p['times'][i])}</div>", unsafe_allow_html=True)
+
+st.markdown("#### 알맞은 시각을 선택해요")
+choice_cols = st.columns(4)
+for i, minutes in enumerate(p["choices"]):
+    if choice_cols[i].button(fmt(minutes), use_container_width=True):
+        for blank in p["blanks"]:
+            st.session_state.time_selected[blank] = fmt(minutes)
+        st.session_state.time_selected["_minutes"] = minutes
+        st.session_state.time_feedback = ""
+        st.rerun()
+
+if st.button("✅ 정답 확인", use_container_width=True):
+    if "_minutes" not in st.session_state.time_selected:
+        st.warning("먼저 시각을 선택해 주세요.")
+    elif st.session_state.time_selected["_minutes"] == p["answer"]:
+        st.session_state.time_streak += 1
+        if st.session_state.time_streak > 0 and st.session_state.time_streak % 2 == 0:
+            st.session_state.time_level = min(3, st.session_state.time_level + 1)
+        st.session_state.time_feedback = "correct"
+        st.balloons()
+    else:
+        st.session_state.time_feedback = "wrong"
+
+if st.session_state.time_feedback == "correct":
+    st.success("🎉 정답이에요! 버스는 일정한 시간 간격으로 출발해요.")
+    if st.button("다음 문제 ➡️", use_container_width=True):
+        st.session_state.time_problem = make_time_problem(st.session_state.time_level)
+        st.session_state.time_selected = {}
+        st.session_state.time_feedback = ""
+        st.rerun()
+elif st.session_state.time_feedback == "wrong":
+    st.warning("💡 힌트: 앞의 버스와 다음 버스는 몇 분 차이일까?")
