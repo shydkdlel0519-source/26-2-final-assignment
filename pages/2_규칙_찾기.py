@@ -15,11 +15,11 @@ div[data-testid="stPageLink"] a,div.stButton>button{font-size:32px!important;min
 [data-testid="stSidebar"]{background:#111827!important}
 [data-testid="stSidebar"] *{color:#fff!important;font-size:21px!important}
 [data-testid="stSidebarNav"] a{background:#111827!important;color:#fff!important;font-size:21px!important}
-.hint-box{background:#111827;color:#fff!important;border-radius:16px;padding:18px;font-size:24px!important;font-weight:700}
-.hint-box *{color:#fff!important;font-size:24px!important}
+.hint-box{background:#fff!important;color:#000!important;border:3px solid #253858;border-radius:16px;padding:18px;font-size:24px!important;font-weight:700}
+.hint-box *{color:#000!important;font-size:24px!important}
 </style>
 """, unsafe_allow_html=True)
-st.page_link("streamlit_app.py", label="🏠 처음으로")
+st.page_link("streamlit_app.py", label="🏠 메인으로")
 st.title("🍎 그림 규칙 찾기")
 
 reset_col, _ = st.columns([1, 4])

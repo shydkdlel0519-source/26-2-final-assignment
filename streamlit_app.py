@@ -31,6 +31,9 @@ st.markdown(
     [data-testid="stSidebar"] * { color: #ffffff !important; font-size: 21px !important; }
     [data-testid="stSidebarNav"] a { background: #111827 !important; color: #ffffff !important; font-size: 21px !important; }
     div.stButton > button { font-size: 24px !important; min-height: 54px; }
+    [data-testid="stColumn"] { width: 100% !important; }
+    [data-testid="stColumn"] > div { width: 100% !important; }
+    [data-testid="column"] { width: 100% !important; }
     </style>
     """,
     unsafe_allow_html=True,
@@ -53,7 +56,7 @@ for i, (name, icon, description, page) in enumerate(activities):
     with col:
         st.markdown(
             f"<div style='background:white;border:3px solid #d9e7ff;border-radius:24px;"
-            f"padding:18px;min-height:185px;box-shadow:0 5px 0 #d9e7ff;'>"
+            f"padding:18px;min-height:185px;width:100%;box-sizing:border-box;box-shadow:0 5px 0 #d9e7ff;'>"
             f"<div style='font-size:58px;text-align:center'>{icon}</div>"
             f"<h2 style='text-align:center;margin:6px 0'>{name}</h2>"
             f"<p style='text-align:center;font-size:19px'>{description}</p></div>",

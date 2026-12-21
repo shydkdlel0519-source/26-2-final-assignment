@@ -16,12 +16,12 @@ div[data-testid="stPageLink"] a,div.stButton>button{font-size:32px!important;min
 [data-testid="stSidebar"]{background:#111827!important}
 [data-testid="stSidebar"] *{color:#fff!important;font-size:21px!important}
 [data-testid="stSidebarNav"] a{background:#111827!important;color:#fff!important;font-size:21px!important}
-.hint-box{background:#111827;color:#fff!important;border-radius:16px;padding:18px;font-size:24px!important;font-weight:700}
-.hint-box *{color:#fff!important;font-size:24px!important}
+.hint-box{background:#fff!important;color:#000!important;border:3px solid #253858;border-radius:16px;padding:18px;font-size:24px!important;font-weight:700}
+.hint-box *{color:#000!important;font-size:24px!important}
 </style>
 """, unsafe_allow_html=True)
 
-st.page_link("streamlit_app.py", label="🏠 처음으로")
+st.page_link("streamlit_app.py", label="🏠 메인으로")
 st.title("🔷 도형 선택하기")
 
 reset_col, _ = st.columns([1, 4])
@@ -69,11 +69,19 @@ def make_problem(level):
     colors = PALETTES[0 if level < 3 else 1]
     states = []
     if rule == "clockwise" or rule == "complex":
+        if shape == "square" and divisions == 4:
+            clockwise_order = [0, 1, 3, 2]
+        elif shape == "square":
+            clockwise_order = [0, 1, 2, 5, 4, 3]
+        else:
+            clockwise_order = list(range(divisions))
         start = random.randrange(divisions)
         for i in range(4):
-            direction = 1 if rule == "clockwise" or i % 2 == 0 else -1
-            index = (start + i * direction) % divisions
-            states.append(([index], (colors[i % len(colors)],) * 1))
+            if rule == "complex":
+                offset = clockwise_order[(start + i) % divisions]
+            else:
+                offset = clockwise_order[(start + i) % divisions]
+            states.append(([offset], (colors[i % len(colors)],) * 1))
     elif rule == "increase":
         for i in range(4):
             states.append((list(range((i + 1) % divisions or 1)), (colors[i % len(colors)],)))
@@ -188,12 +196,10 @@ st.markdown("도형들의 색칠 규칙을 보고 빈칸에 들어갈 도형을 
 display_cols = st.columns(4)
 for i, col in enumerate(display_cols):
     with col:
-        st.markdown(f"<div class='shape-card'><b>{i+1}번째 도형</b><br>", unsafe_allow_html=True)
         if i == p["blank"]:
-            st.markdown("<div style='height:190px;display:flex;align-items:center;justify-content:center;font-size:80px;color:#64748b'>?</div>", unsafe_allow_html=True)
+            st.markdown("<div style='height:190px;display:flex;align-items:center;justify-content:center;font-size:80px;color:#64748b;border:3px dashed #91aee8;border-radius:20px;background:white'>?</div>", unsafe_allow_html=True)
         else:
             st.markdown(signature_svg(p["shape"], p["divisions"], (p["states"][i][0], p["states"][i][1])), unsafe_allow_html=True)
-        st.markdown("</div>", unsafe_allow_html=True)
 
 st.markdown("### 빈칸에 들어갈 도형은?")
 choice_cols = st.columns(4)
@@ -232,7 +238,12 @@ if st.session_state.shape_feedback == "correct":
     )
     st.markdown(completed_html, unsafe_allow_html=True)
     if p["rule"] == "clockwise":
-        st.caption("색칠된 면이 시계 방향으로 한 칸씩 이동해요.")
+        if p["shape"] == "square" and p["divisions"] == 4:
+            st.caption("사각형의 색칠된 면이 왼쪽 위 → 오른쪽 위 → 오른쪽 아래 → 왼쪽 아래 순서로 이동해요.")
+        elif p["shape"] == "circle":
+            st.caption("원에서 색칠된 면이 위쪽부터 시계 방향으로 한 조각씩 이동해요.")
+        else:
+            st.caption("도형의 색칠된 면이 문제에 표시된 시계 방향 순서로 한 칸씩 이동해요.")
     elif p["rule"] == "increase":
         st.caption("색칠되는 면의 수가 하나씩 늘어요.")
     elif p["rule"] == "decrease":
