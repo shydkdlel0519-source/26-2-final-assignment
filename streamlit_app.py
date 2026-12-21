@@ -18,9 +18,9 @@ st.html(
     div.stButton > button[kind="primary"] * { color: #ffffff !important; }
     .block-container { max-width: 1100px; padding-top: 2rem; }
     div[data-testid="stPageLink"] a {
-        min-height: 185px; border: 3px solid #d9e7ff; border-radius: 24px;
+        min-height: 160px; border: 3px solid #d9e7ff; border-radius: 17px;
         background: white; padding: 18px; box-shadow: 0 5px 0 #d9e7ff;
-        font-size: 32px !important;
+        font-size: 15px !important;
         font-weight: 800 !important;
         width: 100% !important;
         box-sizing: border-box;
@@ -33,31 +33,31 @@ st.html(
     [data-testid="stColumn"] [data-testid="stVerticalBlock"] { width: 100% !important; }
     div[data-testid="stPageLink"] { width: 100% !important; }
     [data-testid="stPageLink"] a { text-align: center; }
-    div[data-testid="stPageLink"] a * { font-size: 32px !important; font-weight: 800 !important; }
+    div[data-testid="stPageLink"] a * { font-size: 15px !important; font-weight: 800 !important; }
     [data-testid="stSidebar"] { background: #111827 !important; }
-    [data-testid="stSidebar"] * { color: #ffffff !important; font-size: 21px !important; }
-    [data-testid="stSidebarNav"] a { background: #111827 !important; color: #ffffff !important; font-size: 21px !important; }
+    [data-testid="stSidebar"] * { color: #ffffff !important; font-size: 15px !important; }
+    [data-testid="stSidebarNav"] a { background: #111827 !important; color: #ffffff !important; font-size: 15px !important; }
     div.stButton > button,
     [data-testid="stButton"] button,
     [data-testid="stBaseButton-secondary"],
     [data-testid="stBaseButton-primary"] {
-        font-size: 40px !important;
+        font-size: 14px !important;
         line-height: 1.15 !important;
-        min-height: 96px !important;
-        padding: 16px 24px !important;
+        min-height: 67px !important;
+        padding: 16px 17px !important;
     }
     div.stButton > button * ,
     [data-testid="stButton"] button *,
     [data-testid="stBaseButton-secondary"] *,
     [data-testid="stBaseButton-primary"] * {
-        font-size: 40px !important;
+        font-size: 14px !important;
         line-height: 1.15 !important;
     }
     div[data-testid="stPageLink"] a {
-        font-size: 40px !important;
-        min-height: 190px !important;
+        font-size: 14px !important;
+        min-height: 163px !important;
     }
-    div[data-testid="stPageLink"] a * { font-size: 40px !important; }
+    div[data-testid="stPageLink"] a * { font-size: 14px !important; }
     [data-testid="stAppViewContainer"] button,
     [data-testid="stAppViewContainer"] button p,
     [data-testid="stAppViewContainer"] button span,
@@ -74,13 +74,35 @@ st.html(
     [data-testid="stBaseButton-primary"] p,
     [data-testid="stBaseButton-primary"] span,
     [data-testid="stBaseButton-primary"] div {
-        font-size: 40px !important;
+        font-size: 14px !important;
         line-height: 1.15 !important;
     }
     [data-testid="stAppViewContainer"] button {
-        min-height: 96px !important;
-        padding: 16px 24px !important;
+        min-height: 67px !important;
+        padding: 16px 17px !important;
     }
+    div[data-testid="stPageLink"] a {
+        min-height:185px !important;
+        font-size:32px !important;
+    }
+    div[data-testid="stPageLink"] a * { font-size:32px !important; }
+    [data-testid="stAppViewContainer"] button,
+    [data-testid="stAppViewContainer"] button *,
+    [data-testid="stButton"] button,
+    [data-testid="stButton"] button * { font-size:36px !important; min-height:90px !important; }
+    [data-testid="stAppViewContainer"] button,
+    [data-testid="stAppViewContainer"] button *,
+    [data-testid="stButton"] button,
+    [data-testid="stButton"] button *,
+    [data-testid="stBaseButton-secondary"],
+    [data-testid="stBaseButton-secondary"] *,
+    [data-testid="stBaseButton-primary"],
+    [data-testid="stBaseButton-primary"] * {
+        font-size:28px !important;
+    }
+    [data-testid="stAppViewContainer"] button { min-height:67px !important; }
+    div[data-testid="stPageLink"] a,
+    div[data-testid="stPageLink"] a * { font-size:28px !important; min-height:133px !important; }
     [data-testid="stColumn"] { width: 100% !important; }
     [data-testid="stColumn"] > div { width: 100% !important; }
     [data-testid="column"] { width: 100% !important; }
@@ -104,8 +126,8 @@ for i, (name, icon, description, page) in enumerate(activities):
     col = cols[i % 2]
     with col:
         st.markdown(
-            f"<div style='background:white;border:3px solid #d9e7ff;border-radius:24px;"
-            f"padding:18px;min-height:185px;width:100%;box-sizing:border-box;box-shadow:0 5px 0 #d9e7ff;'>"
+            f"<div style='background:white;border:3px solid #d9e7ff;border-radius:17px;"
+            f"padding:18px;min-height:160px;width:100%;box-sizing:border-box;box-shadow:0 5px 0 #d9e7ff;'>"
             f"<div style='font-size:58px;text-align:center'>{icon}</div>"
             f"<h2 style='text-align:center;margin:6px 0'>{name}</h2>"
             f"<p style='text-align:center;font-size:19px'>{description}</p></div>",

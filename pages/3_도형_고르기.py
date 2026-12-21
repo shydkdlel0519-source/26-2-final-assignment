@@ -8,32 +8,49 @@ st.html("""
 <style>
 .stApp,[data-testid="stAppViewContainer"]{background:#f8f7ff!important;color:#253858!important}
 h1,h2,h3,h4,p,span,label,[data-testid="stMarkdownContainer"]{color:#253858!important}
-h1{font-size:3rem!important}
-h2{font-size:2.25rem!important}
-h3,[data-testid="stMarkdownContainer"] h3{font-size:1.9rem!important}
-p,[data-testid="stMarkdownContainer"] p{font-size:26px!important;line-height:1.45!important}
-[data-testid="stWidgetLabel"] label,[data-testid="stCaptionContainer"]{font-size:24px!important}
-input{font-size:24px!important}
-[role="radiogroup"] label,[role="radiogroup"] label *{font-size:24px!important}
+h1{font-size:2.1rem!important}
+h2{font-size:1.575rem!important}
+h3,[data-testid="stMarkdownContainer"] h3{font-size:1.33rem!important}
+p,[data-testid="stMarkdownContainer"] p{font-size:18px!important;line-height:1.45!important}
+[data-testid="stWidgetLabel"] label,[data-testid="stCaptionContainer"]{font-size:17px!important}
+input{font-size:17px!important}
+[role="radiogroup"] label,[role="radiogroup"] label *{font-size:17px!important}
 div[data-testid="stPageLink"] a,div.stButton>button:not([kind="primary"]){background:#fff!important;color:#253858!important;border:2px solid #91aee8!important}
 div.stButton>button[kind="primary"]{background:#1d4ed8!important;color:#fff!important}
 div.stButton>button[kind="primary"] *{color:#fff!important}
-.shape-card{background:white;border:3px solid #b9c7e8;border-radius:20px;text-align:center;padding:8px;min-height:210px}
-div[data-testid="stPageLink"] a,div.stButton>button{font-size:32px!important;min-height:64px}
-div[data-testid="stPageLink"] a *,div.stButton>button *{font-size:32px!important}
-[data-testid="stButton"] button,[data-testid="stButton"] button *,[data-testid="stBaseButton-secondary"],[data-testid="stBaseButton-secondary"] *,[data-testid="stBaseButton-primary"],[data-testid="stBaseButton-primary"] *{font-size:32px!important;line-height:1.15!important}
+.shape-card{background:white;border:3px solid #b9c7e8;border-radius:14px;text-align:center;padding:8px;min-height:210px}
+div[data-testid="stPageLink"] a,div.stButton>button{font-size:15px!important;min-height:45px}
+div[data-testid="stPageLink"] a *,div.stButton>button *{font-size:15px!important}
+[data-testid="stButton"] button,[data-testid="stButton"] button *,[data-testid="stBaseButton-secondary"],[data-testid="stBaseButton-secondary"] *,[data-testid="stBaseButton-primary"],[data-testid="stBaseButton-primary"] *{font-size:15px!important;line-height:1.15!important}
 [data-testid="stSidebar"]{background:#111827!important}
-[data-testid="stSidebar"] *{color:#fff!important;font-size:21px!important}
-[data-testid="stSidebarNav"] a{background:#111827!important;color:#fff!important;font-size:21px!important}
-.hint-box{background:#fff!important;color:#000!important;border:3px solid #253858;border-radius:16px;padding:18px;font-size:28px!important;font-weight:700}
-.hint-box *{color:#000!important;font-size:24px!important}
+[data-testid="stSidebar"] *{color:#fff!important;font-size:15px!important}
+[data-testid="stSidebarNav"] a{background:#111827!important;color:#fff!important;font-size:15px!important}
+.hint-box{background:#fff!important;color:#000!important;border:3px solid #253858;border-radius:16px;padding:18px;font-size:14px!important;font-weight:700}
+.hint-box *{color:#000!important;font-size:17px!important}
 [data-testid="stAlertSuccess"],[data-testid="stAlertSuccess"] *{color:#fff!important}
-[data-testid="stButton"] button,[data-testid="stBaseButton-secondary"],[data-testid="stBaseButton-primary"]{font-size:40px!important;line-height:1.15!important;min-height:96px!important;padding:16px 24px!important}
-[data-testid="stButton"] button *,[data-testid="stBaseButton-secondary"] *,[data-testid="stBaseButton-primary"] *{font-size:40px!important;line-height:1.15!important}
-div[data-testid="stPageLink"] a{font-size:40px!important;min-height:96px!important}
-div[data-testid="stPageLink"] a *{font-size:40px!important}
-[data-testid="stAppViewContainer"] button,[data-testid="stAppViewContainer"] button p,[data-testid="stAppViewContainer"] button span,[data-testid="stAppViewContainer"] button div,[data-testid="stButton"] button,[data-testid="stButton"] button p,[data-testid="stButton"] button span,[data-testid="stButton"] button div{font-size:40px!important;line-height:1.15!important}
-[data-testid="stAppViewContainer"] button{min-height:96px!important;padding:16px 24px!important}
+.st-key-reset_button button,.st-key-reset_button button *{font-size:14px!important}
+[data-testid="stAppViewContainer"] button,[data-testid="stAppViewContainer"] button *{font-size:28px!important}
+[data-testid="stAppViewContainer"] button{min-height:67px!important}
+div[data-testid="stPageLink"] a,div[data-testid="stPageLink"] a *{font-size:28px!important;min-height:67px!important}
+[data-testid="stButton"] button,[data-testid="stBaseButton-secondary"],[data-testid="stBaseButton-primary"]{font-size:14px!important;line-height:1.15!important;min-height:67px!important;padding:16px 17px!important}
+[data-testid="stButton"] button *,[data-testid="stBaseButton-secondary"] *,[data-testid="stBaseButton-primary"] *{font-size:14px!important;line-height:1.15!important}
+div[data-testid="stPageLink"] a{font-size:14px!important;min-height:67px!important}
+div[data-testid="stPageLink"] a *{font-size:14px!important}
+[data-testid="stAppViewContainer"] button,[data-testid="stAppViewContainer"] button p,[data-testid="stAppViewContainer"] button span,[data-testid="stAppViewContainer"] button div,[data-testid="stButton"] button,[data-testid="stButton"] button p,[data-testid="stButton"] button span,[data-testid="stButton"] button div{font-size:14px!important;line-height:1.15!important}
+[data-testid="stAppViewContainer"] button{min-height:67px!important;padding:16px 17px!important}
+.st-key-reset_button button{font-size:14px!important;line-height:1.15!important;min-height:38px!important;padding:8px 14px!important}
+.st-key-reset_button button *{font-size:14px!important;line-height:1.15!important}
+h1{font-size:2.7rem!important}
+h2{font-size:2.0rem!important}
+h3,[data-testid="stMarkdownContainer"] h3{font-size:1.7rem!important}
+p,[data-testid="stMarkdownContainer"] p{font-size:24px!important;line-height:1.45!important}
+[data-testid="stWidgetLabel"] label,[data-testid="stCaptionContainer"]{font-size:22px!important}
+input{font-size:22px!important}
+[data-testid="stAppViewContainer"] button,[data-testid="stAppViewContainer"] button *{font-size:36px!important;line-height:1.15!important}
+[data-testid="stAppViewContainer"] button{min-height:90px!important;padding:14px 22px!important}
+div[data-testid="stPageLink"] a,div[data-testid="stPageLink"] a *{font-size:36px!important;min-height:96px!important}
+.st-key-reset_button button,.st-key-reset_button button *{font-size:20px!important;line-height:1.15!important}
+.st-key-reset_button button{min-height:54px!important;padding:8px 14px!important}
 </style>
 """)
 
@@ -41,7 +58,7 @@ st.page_link("streamlit_app.py", label="🏠 메인으로")
 st.title("🔷 도형 선택하기")
 
 reset_col, _ = st.columns([1, 4])
-if reset_col.button("🔄 초기화", use_container_width=True):
+if reset_col.button("🔄 초기화", key="reset_button", use_container_width=True):
     st.session_state.shape_level = 1
     st.session_state.shape_streak = 0
     st.session_state.shape_problem = None
@@ -215,7 +232,7 @@ display_cols = st.columns(4)
 for i, col in enumerate(display_cols):
     with col:
         if i == p["blank"]:
-            st.markdown("<div style='height:190px;display:flex;align-items:center;justify-content:center;font-size:80px;color:#64748b;border:3px dashed #91aee8;border-radius:20px;background:white'>?</div>", unsafe_allow_html=True)
+            st.markdown("<div style='height:163px;display:flex;align-items:center;justify-content:center;font-size:80px;color:#45748b;border:3px dashed #91aee8;border-radius:14px;background:white'>?</div>", unsafe_allow_html=True)
         else:
             st.markdown(signature_svg(p["shape"], p["divisions"], (p["states"][i][0], p["states"][i][1])), unsafe_allow_html=True)
 
@@ -244,7 +261,7 @@ if st.button("✅ 정답 확인", use_container_width=True):
             st.session_state.shape_feedback = "wrong"
 
 if st.session_state.shape_feedback == "correct":
-    st.markdown('<div style="background:#15803d!important;color:#fff!important;border-radius:16px;padding:18px;font-size:24px;font-weight:700">🎉 정답! 도형 사이의 색칠 규칙을 잘 찾았어요.</div>', unsafe_allow_html=True)
+    st.markdown('<div style="background:#15803d!important;color:#fff!important;border-radius:16px;padding:18px;font-size:17px;font-weight:700">🎉 정답! 도형 사이의 색칠 규칙을 잘 찾았어요.</div>', unsafe_allow_html=True)
     completed = list(p["states"])
     completed[p["blank"]] = p["answer"]
     completed_html = "".join(

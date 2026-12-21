@@ -9,14 +9,14 @@ st.html("""
 .stApp,[data-testid="stAppViewContainer"]{background:#fffafc!important;color:#253858!important}
 .block-container{max-width:1100px}
 h1,h2,h3,h4,p,span,label,td,[data-testid="stMarkdownContainer"]{color:#253858!important}
-h1{font-size:3rem!important}
-h2{font-size:2.25rem!important}
-h3,[data-testid="stMarkdownContainer"] h3{font-size:1.9rem!important}
-p,[data-testid="stMarkdownContainer"] p{font-size:26px!important;line-height:1.45!important}
-[data-testid="stWidgetLabel"] label,[data-testid="stCaptionContainer"]{font-size:24px!important}
-input{font-size:24px!important}
-[role="radiogroup"] label,[role="radiogroup"] label *{font-size:24px!important}
-[data-baseweb="select"] [role="button"],[data-baseweb="select"] [role="button"] *{font-size:24px!important}
+h1{font-size:2.1rem!important}
+h2{font-size:1.575rem!important}
+h3,[data-testid="stMarkdownContainer"] h3{font-size:1.33rem!important}
+p,[data-testid="stMarkdownContainer"] p{font-size:18px!important;line-height:1.45!important}
+[data-testid="stWidgetLabel"] label,[data-testid="stCaptionContainer"]{font-size:17px!important}
+input{font-size:17px!important}
+[role="radiogroup"] label,[role="radiogroup"] label *{font-size:17px!important}
+[data-baseweb="select"] [role="button"],[data-baseweb="select"] [role="button"] *{font-size:17px!important}
 div[data-testid="stPageLink"] a,div.stButton>button:not([kind="primary"]){background:#fff!important;color:#253858!important;border:2px solid #91aee8!important}
 div.stButton>button[kind="primary"]{background:#1d4ed8!important;color:#fff!important}
 div.stButton>button[kind="primary"] *{color:#fff!important}
@@ -25,25 +25,42 @@ div.stButton>button[kind="primary"] *{color:#fff!important}
   #print-rule, #print-rule * { visibility:visible!important; }
   #print-rule { position:absolute; left:0; top:0; width:100%; }
 }
-div[data-testid="stPageLink"] a,div.stButton>button{font-size:32px!important;min-height:64px}
-div[data-testid="stPageLink"] a *,div.stButton>button *{font-size:32px!important}
-[data-testid="stButton"] button,[data-testid="stButton"] button *,[data-testid="stBaseButton-secondary"],[data-testid="stBaseButton-secondary"] *,[data-testid="stBaseButton-primary"],[data-testid="stBaseButton-primary"] *{font-size:32px!important;line-height:1.15!important}
+div[data-testid="stPageLink"] a,div.stButton>button{font-size:15px!important;min-height:45px}
+div[data-testid="stPageLink"] a *,div.stButton>button *{font-size:15px!important}
+[data-testid="stButton"] button,[data-testid="stButton"] button *,[data-testid="stBaseButton-secondary"],[data-testid="stBaseButton-secondary"] *,[data-testid="stBaseButton-primary"],[data-testid="stBaseButton-primary"] *{font-size:15px!important;line-height:1.15!important}
 [data-testid="stSidebar"]{background:#111827!important}
-[data-testid="stSidebar"] *{color:#fff!important;font-size:21px!important}
-[data-testid="stSidebarNav"] a{background:#111827!important;color:#fff!important;font-size:21px!important}
-[data-testid="stButton"] button,[data-testid="stBaseButton-secondary"],[data-testid="stBaseButton-primary"]{font-size:40px!important;line-height:1.15!important;min-height:96px!important;padding:16px 24px!important}
-[data-testid="stButton"] button *,[data-testid="stBaseButton-secondary"] *,[data-testid="stBaseButton-primary"] *{font-size:40px!important;line-height:1.15!important}
-div[data-testid="stPageLink"] a{font-size:40px!important;min-height:96px!important}
-div[data-testid="stPageLink"] a *{font-size:40px!important}
-[data-testid="stAppViewContainer"] button,[data-testid="stAppViewContainer"] button p,[data-testid="stAppViewContainer"] button span,[data-testid="stAppViewContainer"] button div,[data-testid="stButton"] button,[data-testid="stButton"] button p,[data-testid="stButton"] button span,[data-testid="stButton"] button div{font-size:40px!important;line-height:1.15!important}
-[data-testid="stAppViewContainer"] button{min-height:96px!important;padding:16px 24px!important}
+[data-testid="stSidebar"] *{color:#fff!important;font-size:15px!important}
+[data-testid="stSidebarNav"] a{background:#111827!important;color:#fff!important;font-size:15px!important}
+h1{font-size:2.7rem!important}
+h2{font-size:2.0rem!important}
+h3,[data-testid="stMarkdownContainer"] h3{font-size:1.7rem!important}
+p,[data-testid="stMarkdownContainer"] p{font-size:24px!important;line-height:1.45!important}
+[data-testid="stWidgetLabel"] label,[data-testid="stCaptionContainer"]{font-size:22px!important}
+input{font-size:22px!important}
+[data-testid="stAppViewContainer"] button,[data-testid="stAppViewContainer"] button *{font-size:36px!important;line-height:1.15!important}
+[data-testid="stAppViewContainer"] button{min-height:90px!important;padding:14px 22px!important}
+div[data-testid="stPageLink"] a,div[data-testid="stPageLink"] a *{font-size:36px!important;min-height:96px!important}
+.st-key-reset_button button,.st-key-reset_button button *{font-size:20px!important;line-height:1.15!important}
+.st-key-reset_button button{min-height:54px!important;padding:8px 14px!important}
+[data-testid="stAppViewContainer"] button,[data-testid="stAppViewContainer"] button *{font-size:28px!important}
+[data-testid="stAppViewContainer"] button{min-height:67px!important}
+.st-key-reset_button button,.st-key-reset_button button *{font-size:14px!important}
+div[data-testid="stPageLink"] a,div[data-testid="stPageLink"] a *{font-size:28px!important;min-height:67px!important}
+[data-testid="stButton"] button,[data-testid="stBaseButton-secondary"],[data-testid="stBaseButton-primary"]{font-size:14px!important;line-height:1.15!important;min-height:67px!important;padding:16px 17px!important}
+[data-testid="stButton"] button *,[data-testid="stBaseButton-secondary"] *,[data-testid="stBaseButton-primary"] *{font-size:14px!important;line-height:1.15!important}
+div[data-testid="stPageLink"] a{font-size:14px!important;min-height:67px!important}
+div[data-testid="stPageLink"] a *{font-size:14px!important}
+[data-testid="stAppViewContainer"] button,[data-testid="stAppViewContainer"] button p,[data-testid="stAppViewContainer"] button span,[data-testid="stAppViewContainer"] button div,[data-testid="stButton"] button,[data-testid="stButton"] button p,[data-testid="stButton"] button span,[data-testid="stButton"] button div{font-size:14px!important;line-height:1.15!important}
+[data-testid="stAppViewContainer"] button{min-height:67px!important;padding:16px 17px!important}
+.st-key-reset_button button{font-size:14px!important;line-height:1.15!important;min-height:38px!important;padding:8px 14px!important}
+.st-key-reset_button button *{font-size:14px!important;line-height:1.15!important}
 </style>
 """)
 st.page_link("streamlit_app.py", label="🏠 메인으로")
 st.title("✨ 나만의 규칙 만들기")
 
 reset_col, _ = st.columns([1, 4])
-if reset_col.button("🔄 초기화", use_container_width=True):
+if reset_col.button("🔄 초기화", key="reset_button", use_container_width=True):
     st.session_state.creator_pattern = ["사과","바나나","사과","바나나"]
     st.rerun()
 
@@ -64,7 +81,7 @@ if kind == "표 채우기":
     for r in range(size):
         html += "<tr>"
         for c in range(size):
-            html += "<td style='width:75px;height:75px;border:3px solid #77a;border-radius:14px;text-align:center;font-size:26px;color:#253858'>" + ("□" if (r,c)==(blank_r,blank_c) else str(grid[r][c])) + "</td>"
+            html += "<td style='width:53px;height:53px;border:3px solid #77a;border-radius:14px;text-align:center;font-size:18px;color:#253858'>" + ("□" if (r,c)==(blank_r,blank_c) else str(grid[r][c])) + "</td>"
         html += "</tr>"
     html += "</table>"
     st.markdown(html, unsafe_allow_html=True)
@@ -87,8 +104,8 @@ elif kind == "규칙 찾기":
         st.session_state.creator_pattern = ["사과","바나나","사과","바나나"]
         st.rerun()
     preview = " ".join(icons[x] for x in st.session_state.creator_pattern) + "  □"
-    st.markdown(f"<div style='font-size:55px;text-align:center;padding:20px;color:#253858'>{preview}</div>", unsafe_allow_html=True)
-    print_html = f"<h1>규칙 찾기</h1><div style='font-size:55px;text-align:center'>{preview}</div><p>빈칸에 들어갈 그림을 써 보세요.</p>"
+    st.markdown(f"<div style='font-size:39px;text-align:center;padding:14px;color:#253858'>{preview}</div>", unsafe_allow_html=True)
+    print_html = f"<h1>규칙 찾기</h1><div style='font-size:39px;text-align:center'>{preview}</div><p>빈칸에 들어갈 그림을 써 보세요.</p>"
 
 else:
     transport = st.selectbox("이동수단", ["버스","배","비행기"])
@@ -155,8 +172,8 @@ print_payload = (
     .replace(">", "\\u003e")
 )
 components.html(
-    "<button id='print-button' style='font-size:40px;padding:18px 28px;"
-    "min-height:96px;border-radius:12px'>출력하기</button>"
+    "<button id='print-button' style='font-size:14px;padding:18px 14px;"
+    "min-height:67px;border-radius:12px'>출력하기</button>"
     "<script>"
     f"const printDocument={print_payload};"
     "document.getElementById('print-button').addEventListener('click',()=>{"
